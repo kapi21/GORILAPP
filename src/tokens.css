@@ -121,4 +121,7 @@
   --gold-40: rgba(234, 179, 8, 0.4);
   --violet-18: rgba(168, 85, 247, 0.18);
   --violet-40: rgba(168, 85, 247, 0.4);
+
+  /* Colores derivados usados por los componentes */
+  --live-red: #ff3b3b; --ok-soft: #a5d6a7; --red-deep: #1a0000;
 }
