@@ -15,9 +15,13 @@ app.use(compression());
 // Servir la build estática de Vite PWA
 const DIST_DIR = path.join(__dirname, 'dist');
 app.use(express.static(DIST_DIR, {
-  maxAge: '1d',
+  // Los assets de Vite llevan hash en el nombre: pueden cachearse mucho tiempo.
+  // El HTML, el service worker y los manifiestos deben revalidarse siempre,
+  // o el móvil se queda con la versión anterior de la PWA.
+  maxAge: '30d',
+  immutable: true,
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('sw.js') || filePath.endsWith('manifest.webmanifest') || filePath.endsWith('manifest.json')) {
+    if (/\.(html|webmanifest|json)$/.test(filePath) || /(^|[\/])(sw|workbox-[^\/]*)\.js$/.test(filePath)) {
       res.setHeader('Cache-Control', 'no-cache');
     }
   }
@@ -25,6 +29,7 @@ app.use(express.static(DIST_DIR, {
 
 // Fallback SPA compatible con Express 5
 app.use((req, res) => {
+  res.set('Cache-Control', 'no-cache');
   res.sendFile(path.join(DIST_DIR, 'index.html'));
 });
 
