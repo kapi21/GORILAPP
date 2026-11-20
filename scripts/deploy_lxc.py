@@ -67,6 +67,8 @@ def main():
         sftp.close()
 
         run_cmd(ssh, f"pct push {VMID} {remote_tar} {remote_tar}")
+        # Retira copias de seguridad que versiones anteriores publicaron por error
+        run_cmd(ssh, f"pct exec {VMID} -- sh -c 'rm -f {REMOTE_PATH}/public/*backup*.json {REMOTE_PATH}/dist/*backup*.json'")
         run_cmd(ssh, f"pct exec {VMID} -- tar -xzf {remote_tar} -C {REMOTE_PATH}")
         run_cmd(ssh, f"pct exec {VMID} -- rm -f {remote_tar}")
         run_cmd(ssh, f"rm -f {remote_tar}")
