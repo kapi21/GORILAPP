@@ -20,7 +20,7 @@ export function initializeDatabase() {
       try {
         const { workoutData } = await import('../data/workoutData');
 
-        await db.transaction('rw', [db.workouts, db.exercises, db.sessions, db.sets], async () => {
+        await db.transaction('rw', [db.workouts, db.exercises, db.sessions, db.sets, db.notes], async () => {
         // 1. Clean up any workouts with id > 4 or invalid block
         const existingWorkouts = await db.workouts.toArray();
         for (const w of existingWorkouts) {
@@ -74,35 +74,10 @@ export function initializeDatabase() {
           }
         }
 
-        // 4. Clean extra/empty sessions: keep ONLY this exact 3-min session with 18 sets
-        const currentSessions = await db.sessions.toArray();
-        const isCleanSingle = currentSessions.length === 1 && currentSessions[0].duration === 3;
-        if (!isCleanSingle) {
-          await db.sessions.clear();
-          await db.sets.clear();
-
-          const setsData = [
-            { exerciseId: 101, setNumber: 1, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:54.599Z' },
-            { exerciseId: 101, setNumber: 2, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:57.702Z' },
-            { exerciseId: 101, setNumber: 3, weight: 52, reps: 10, rir: 'F', date: '2026-09-21T15:11:01.559Z' },
-            { exerciseId: 102, setNumber: 1, weight: 50, reps: 8, rir: '0', date: '2026-09-21T15:11:18.958Z' },
-            { exerciseId: 102, setNumber: 2, weight: 45, reps: 10, rir: '0', date: '2026-09-21T15:11:29.812Z' },
-            { exerciseId: 103, setNumber: 1, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:42.858Z' },
-            { exerciseId: 103, setNumber: 2, weight: 54, reps: 10, rir: '1', date: '2026-09-21T15:11:47.518Z' },
-            { exerciseId: 103, setNumber: 3, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:53.367Z' },
-            { exerciseId: 104, setNumber: 1, weight: 41, reps: 10, rir: '0', date: '2026-09-21T15:12:22.087Z' },
-            { exerciseId: 104, setNumber: 2, weight: 41, reps: 10, rir: '1', date: '2026-09-21T15:12:32.779Z' },
-            { exerciseId: 105, setNumber: 1, weight: 65, reps: 8, rir: '0', date: '2026-09-21T15:13:07.193Z' },
-            { exerciseId: 105, setNumber: 2, weight: 50, reps: 10, rir: '0', date: '2026-09-21T15:13:16.790Z' },
-            { exerciseId: 106, setNumber: 1, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:36.634Z' },
-            { exerciseId: 106, setNumber: 2, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:42.290Z' },
-            { exerciseId: 107, setNumber: 1, weight: 73, reps: 10, rir: '1', date: '2026-09-21T15:13:57.363Z' },
-            { exerciseId: 107, setNumber: 2, weight: 73, reps: 10, rir: '0', date: '2026-09-21T15:14:01.530Z' },
-            { exerciseId: 108, setNumber: 1, weight: 91, reps: 10, rir: '0', date: '2026-09-21T15:14:10.954Z' },
-            { exerciseId: 108, setNumber: 2, weight: 91, reps: 10, rir: 'F', date: '2026-09-21T15:14:14.929Z' }
-          ];
-
-          await db.sessions.add({
+        // 4. Asegurar Sesión 1 (18 series) si no existe
+        const session1 = await db.sessions.get(1);
+        if (!session1) {
+          await db.sessions.put({
             id: 1,
             workoutId: 1,
             date: '2026-09-21T15:10:37.184Z',
@@ -112,17 +87,83 @@ export function initializeDatabase() {
             block: 'Rutina Septiembre'
           });
 
-          for (let i = 0; i < setsData.length; i++) {
-            await db.sets.add({
-              id: i + 1,
-              sessionId: 1,
-              ...setsData[i]
-            });
+          const setsDataS1 = [
+            { id: 1, sessionId: 1, exerciseId: 101, setNumber: 1, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:54.599Z' },
+            { id: 2, sessionId: 1, exerciseId: 101, setNumber: 2, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:57.702Z' },
+            { id: 3, sessionId: 1, exerciseId: 101, setNumber: 3, weight: 52, reps: 10, rir: 'F', date: '2026-09-21T15:11:01.559Z' },
+            { id: 4, sessionId: 1, exerciseId: 102, setNumber: 1, weight: 50, reps: 8, rir: '0', date: '2026-09-21T15:11:18.958Z' },
+            { id: 5, sessionId: 1, exerciseId: 102, setNumber: 2, weight: 45, reps: 10, rir: '0', date: '2026-09-21T15:11:29.812Z' },
+            { id: 6, sessionId: 1, exerciseId: 103, setNumber: 1, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:42.858Z' },
+            { id: 7, sessionId: 1, exerciseId: 103, setNumber: 2, weight: 54, reps: 10, rir: '1', date: '2026-09-21T15:11:47.518Z' },
+            { id: 8, sessionId: 1, exerciseId: 103, setNumber: 3, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:53.367Z' },
+            { id: 9, sessionId: 1, exerciseId: 104, setNumber: 1, weight: 41, reps: 10, rir: '0', date: '2026-09-21T15:12:22.087Z' },
+            { id: 10, sessionId: 1, exerciseId: 104, setNumber: 2, weight: 41, reps: 10, rir: '1', date: '2026-09-21T15:12:32.779Z' },
+            { id: 11, sessionId: 1, exerciseId: 105, setNumber: 1, weight: 65, reps: 8, rir: '0', date: '2026-09-21T15:13:07.193Z' },
+            { id: 12, sessionId: 1, exerciseId: 105, setNumber: 2, weight: 50, reps: 10, rir: '0', date: '2026-09-21T15:13:16.790Z' },
+            { id: 13, sessionId: 1, exerciseId: 106, setNumber: 1, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:36.634Z' },
+            { id: 14, sessionId: 1, exerciseId: 106, setNumber: 2, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:42.290Z' },
+            { id: 15, sessionId: 1, exerciseId: 107, setNumber: 1, weight: 73, reps: 10, rir: '1', date: '2026-09-21T15:13:57.363Z' },
+            { id: 16, sessionId: 1, exerciseId: 107, setNumber: 2, weight: 73, reps: 10, rir: '0', date: '2026-09-21T15:14:01.530Z' },
+            { id: 17, sessionId: 1, exerciseId: 108, setNumber: 1, weight: 91, reps: 10, rir: '0', date: '2026-09-21T15:14:10.954Z' },
+            { id: 18, sessionId: 1, exerciseId: 108, setNumber: 2, weight: 91, reps: 10, rir: 'F', date: '2026-09-21T15:14:14.929Z' }
+          ];
+
+          for (const s of setsDataS1) {
+            await db.sets.put(s);
           }
-          console.log('GorilApp: Base depurada. Única sesión activa: Sesión 1 (3 min, 18 series).');
+        }
+
+        // 5. Vincular y asegurar Sesión 2 recuperada (16 series de hoy)
+        const session2 = await db.sessions.get(16);
+        if (!session2) {
+          await db.sessions.put({
+            id: 16,
+            workoutId: 2,
+            date: '2026-10-20T05:11:19.199Z',
+            duration: 60,
+            notes: '',
+            motivation: '',
+            block: 'Rutina Septiembre'
+          });
+
+          const setsDataS2 = [
+            { id: 150, sessionId: 16, exerciseId: 201, setNumber: 1, weight: 40, reps: 6, rir: '0', rpe: null, date: '2026-10-20T05:11:19.199Z' },
+            { id: 151, sessionId: 16, exerciseId: 201, setNumber: 2, weight: 45, reps: 5, rir: '1', rpe: null, date: '2026-10-20T05:14:13.309Z' },
+            { id: 152, sessionId: 16, exerciseId: 202, setNumber: 1, weight: 10, reps: 10, rir: '0', rpe: null, date: '2026-10-20T05:20:31.578Z' },
+            { id: 153, sessionId: 16, exerciseId: 202, setNumber: 2, weight: 10, reps: 10, rir: 'F', rpe: null, date: '2026-10-20T05:23:16.160Z' },
+            { id: 154, sessionId: 16, exerciseId: 202, setNumber: 3, weight: 10, reps: 9, rir: 'PARCIALES', rpe: null, date: '2026-10-20T05:27:02.596Z' },
+            { id: 155, sessionId: 16, exerciseId: 203, setNumber: 1, weight: 40, reps: 9, rir: '2', rpe: null, date: '2026-10-20T05:32:04.636Z' },
+            { id: 156, sessionId: 16, exerciseId: 203, setNumber: 2, weight: 40, reps: 9, rir: '1', rpe: null, date: '2026-10-20T05:43:21.257Z' },
+            { id: 157, sessionId: 16, exerciseId: 204, setNumber: 1, weight: 12.7, reps: 9, rir: '0', rpe: null, date: '2026-10-20T05:51:25.841Z' },
+            { id: 158, sessionId: 16, exerciseId: 204, setNumber: 2, weight: 12.7, reps: 9, rir: 'F', rpe: null, date: '2026-10-20T05:51:28.538Z' },
+            { id: 159, sessionId: 16, exerciseId: 204, setNumber: 3, weight: 12.7, reps: 9, rir: 'F', rpe: null, date: '2026-10-20T05:51:33.728Z' },
+            { id: 160, sessionId: 16, exerciseId: 205, setNumber: 1, weight: 14.7, reps: 10, rir: '0', rpe: null, date: '2026-10-20T05:55:12.536Z' },
+            { id: 161, sessionId: 16, exerciseId: 205, setNumber: 2, weight: 14.7, reps: 10, rir: '0', rpe: null, date: '2026-10-20T05:56:36.447Z' },
+            { id: 162, sessionId: 16, exerciseId: 206, setNumber: 1, weight: 7.5, reps: 13, rir: '0', rpe: null, date: '2026-10-20T06:03:10.349Z' },
+            { id: 163, sessionId: 16, exerciseId: 206, setNumber: 2, weight: 7.5, reps: 10, rir: 'F', rpe: null, date: '2026-10-20T06:06:00.009Z' },
+            { id: 164, sessionId: 16, exerciseId: 207, setNumber: 1, weight: 10, reps: 10, rir: '1', rpe: null, date: '2026-10-20T06:07:48.425Z' },
+            { id: 165, sessionId: 16, exerciseId: 207, setNumber: 2, weight: 10, reps: 9, rir: '1', rpe: null, date: '2026-10-20T06:11:29.689Z' }
+          ];
+
+          for (const s of setsDataS2) {
+            await db.sets.put(s);
+          }
+        }
+
+        // 6. Cargar notas personales si no existen
+        const notesData = [
+          { id: 1, exerciseId: 104, note: 'Dice el bro que paseo marítimo', date: '2026-09-28T05:31:31.137Z' },
+          { id: 2, exerciseId: 204, note: 'Crusaito', date: '2026-09-29T05:35:07.058Z' },
+          { id: 3, exerciseId: 402, note: 'Lesión manguito', date: '2026-10-08T05:16:34.488Z' }
+        ];
+        for (const n of notesData) {
+          const exists = await db.notes.get(n.id);
+          if (!exists) {
+            await db.notes.put(n);
+          }
         }
       });
-      console.log('GorilApp: Base de datos configurada con exactamente 4 sesiones fijas.');
+      console.log('GorilApp: Base de datos sincronizada con Sesión 1, Sesión 2 y notas.');
     } catch (err) {
       initPromise = null;
       console.error('Error inicializando Dexie DB:', err);
@@ -136,29 +177,9 @@ return initPromise;
 export async function importCompletedSessionSeed() {
   await db.sessions.clear();
   await db.sets.clear();
+  await db.notes.clear();
 
-  const setsData = [
-    { exerciseId: 101, setNumber: 1, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:54.599Z' },
-    { exerciseId: 101, setNumber: 2, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:57.702Z' },
-    { exerciseId: 101, setNumber: 3, weight: 52, reps: 10, rir: 'F', date: '2026-09-21T15:11:01.559Z' },
-    { exerciseId: 102, setNumber: 1, weight: 50, reps: 8, rir: '0', date: '2026-09-21T15:11:18.958Z' },
-    { exerciseId: 102, setNumber: 2, weight: 45, reps: 10, rir: '0', date: '2026-09-21T15:11:29.812Z' },
-    { exerciseId: 103, setNumber: 1, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:42.858Z' },
-    { exerciseId: 103, setNumber: 2, weight: 54, reps: 10, rir: '1', date: '2026-09-21T15:11:47.518Z' },
-    { exerciseId: 103, setNumber: 3, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:53.367Z' },
-    { exerciseId: 104, setNumber: 1, weight: 41, reps: 10, rir: '0', date: '2026-09-21T15:12:22.087Z' },
-    { exerciseId: 104, setNumber: 2, weight: 41, reps: 10, rir: '1', date: '2026-09-21T15:12:32.779Z' },
-    { exerciseId: 105, setNumber: 1, weight: 65, reps: 8, rir: '0', date: '2026-09-21T15:13:07.193Z' },
-    { exerciseId: 105, setNumber: 2, weight: 50, reps: 10, rir: '0', date: '2026-09-21T15:13:16.790Z' },
-    { exerciseId: 106, setNumber: 1, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:36.634Z' },
-    { exerciseId: 106, setNumber: 2, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:42.290Z' },
-    { exerciseId: 107, setNumber: 1, weight: 73, reps: 10, rir: '1', date: '2026-09-21T15:13:57.363Z' },
-    { exerciseId: 107, setNumber: 2, weight: 73, reps: 10, rir: '0', date: '2026-09-21T15:14:01.530Z' },
-    { exerciseId: 108, setNumber: 1, weight: 91, reps: 10, rir: '0', date: '2026-09-21T15:14:10.954Z' },
-    { exerciseId: 108, setNumber: 2, weight: 91, reps: 10, rir: 'F', date: '2026-09-21T15:14:14.929Z' }
-  ];
-
-  await db.sessions.add({
+  await db.sessions.put({
     id: 1,
     workoutId: 1,
     date: '2026-09-21T15:10:37.184Z',
@@ -168,15 +189,68 @@ export async function importCompletedSessionSeed() {
     block: 'Rutina Septiembre'
   });
 
-  for (let i = 0; i < setsData.length; i++) {
-    await db.sets.add({
-      id: i + 1,
-      sessionId: 1,
-      ...setsData[i]
-    });
+  await db.sessions.put({
+    id: 16,
+    workoutId: 2,
+    date: '2026-10-20T05:11:19.199Z',
+    duration: 60,
+    notes: '',
+    motivation: '',
+    block: 'Rutina Septiembre'
+  });
+
+  const allSets = [
+    { id: 1, sessionId: 1, exerciseId: 101, setNumber: 1, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:54.599Z' },
+    { id: 2, sessionId: 1, exerciseId: 101, setNumber: 2, weight: 52, reps: 10, rir: '0', date: '2026-09-21T15:10:57.702Z' },
+    { id: 3, sessionId: 1, exerciseId: 101, setNumber: 3, weight: 52, reps: 10, rir: 'F', date: '2026-09-21T15:11:01.559Z' },
+    { id: 4, sessionId: 1, exerciseId: 102, setNumber: 1, weight: 50, reps: 8, rir: '0', date: '2026-09-21T15:11:18.958Z' },
+    { id: 5, sessionId: 1, exerciseId: 102, setNumber: 2, weight: 45, reps: 10, rir: '0', date: '2026-09-21T15:11:29.812Z' },
+    { id: 6, sessionId: 1, exerciseId: 103, setNumber: 1, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:42.858Z' },
+    { id: 7, sessionId: 1, exerciseId: 103, setNumber: 2, weight: 54, reps: 10, rir: '1', date: '2026-09-21T15:11:47.518Z' },
+    { id: 8, sessionId: 1, exerciseId: 103, setNumber: 3, weight: 54, reps: 10, rir: '0', date: '2026-09-21T15:11:53.367Z' },
+    { id: 9, sessionId: 1, exerciseId: 104, setNumber: 1, weight: 41, reps: 10, rir: '0', date: '2026-09-21T15:12:22.087Z' },
+    { id: 10, sessionId: 1, exerciseId: 104, setNumber: 2, weight: 41, reps: 10, rir: '1', date: '2026-09-21T15:12:32.779Z' },
+    { id: 11, sessionId: 1, exerciseId: 105, setNumber: 1, weight: 65, reps: 8, rir: '0', date: '2026-09-21T15:13:07.193Z' },
+    { id: 12, sessionId: 1, exerciseId: 105, setNumber: 2, weight: 50, reps: 10, rir: '0', date: '2026-09-21T15:13:16.790Z' },
+    { id: 13, sessionId: 1, exerciseId: 106, setNumber: 1, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:36.634Z' },
+    { id: 14, sessionId: 1, exerciseId: 106, setNumber: 2, weight: 140, reps: 8, rir: 'F', date: '2026-09-21T15:13:42.290Z' },
+    { id: 15, sessionId: 1, exerciseId: 107, setNumber: 1, weight: 73, reps: 10, rir: '1', date: '2026-09-21T15:13:57.363Z' },
+    { id: 16, sessionId: 1, exerciseId: 107, setNumber: 2, weight: 73, reps: 10, rir: '0', date: '2026-09-21T15:14:01.530Z' },
+    { id: 17, sessionId: 1, exerciseId: 108, setNumber: 1, weight: 91, reps: 10, rir: '0', date: '2026-09-21T15:14:10.954Z' },
+    { id: 18, sessionId: 1, exerciseId: 108, setNumber: 2, weight: 91, reps: 10, rir: 'F', date: '2026-09-21T15:14:14.929Z' },
+    { id: 150, sessionId: 16, exerciseId: 201, setNumber: 1, weight: 40, reps: 6, rir: '0', rpe: null, date: '2026-10-20T05:11:19.199Z' },
+    { id: 151, sessionId: 16, exerciseId: 201, setNumber: 2, weight: 45, reps: 5, rir: '1', rpe: null, date: '2026-10-20T05:14:13.309Z' },
+    { id: 152, sessionId: 16, exerciseId: 202, setNumber: 1, weight: 10, reps: 10, rir: '0', rpe: null, date: '2026-10-20T05:20:31.578Z' },
+    { id: 153, sessionId: 16, exerciseId: 202, setNumber: 2, weight: 10, reps: 10, rir: 'F', rpe: null, date: '2026-10-20T05:23:16.160Z' },
+    { id: 154, sessionId: 16, exerciseId: 202, setNumber: 3, weight: 10, reps: 9, rir: 'PARCIALES', rpe: null, date: '2026-10-20T05:27:02.596Z' },
+    { id: 155, sessionId: 16, exerciseId: 203, setNumber: 1, weight: 40, reps: 9, rir: '2', rpe: null, date: '2026-10-20T05:32:04.636Z' },
+    { id: 156, sessionId: 16, exerciseId: 203, setNumber: 2, weight: 40, reps: 9, rir: '1', rpe: null, date: '2026-10-20T05:43:21.257Z' },
+    { id: 157, sessionId: 16, exerciseId: 204, setNumber: 1, weight: 12.7, reps: 9, rir: '0', rpe: null, date: '2026-10-20T05:51:25.841Z' },
+    { id: 158, sessionId: 16, exerciseId: 204, setNumber: 2, weight: 12.7, reps: 9, rir: 'F', rpe: null, date: '2026-10-20T05:51:28.538Z' },
+    { id: 159, sessionId: 16, exerciseId: 204, setNumber: 3, weight: 12.7, reps: 9, rir: 'F', rpe: null, date: '2026-10-20T05:51:33.728Z' },
+    { id: 160, sessionId: 16, exerciseId: 205, setNumber: 1, weight: 14.7, reps: 10, rir: '0', rpe: null, date: '2026-10-20T05:55:12.536Z' },
+    { id: 161, sessionId: 16, exerciseId: 205, setNumber: 2, weight: 14.7, reps: 10, rir: '0', rpe: null, date: '2026-10-20T05:56:36.447Z' },
+    { id: 162, sessionId: 16, exerciseId: 206, setNumber: 1, weight: 7.5, reps: 13, rir: '0', rpe: null, date: '2026-10-20T06:03:10.349Z' },
+    { id: 163, sessionId: 16, exerciseId: 206, setNumber: 2, weight: 7.5, reps: 10, rir: 'F', rpe: null, date: '2026-10-20T06:06:00.009Z' },
+    { id: 164, sessionId: 16, exerciseId: 207, setNumber: 1, weight: 10, reps: 10, rir: '1', rpe: null, date: '2026-10-20T06:07:48.425Z' },
+    { id: 165, sessionId: 16, exerciseId: 207, setNumber: 2, weight: 10, reps: 9, rir: '1', rpe: null, date: '2026-10-20T06:11:29.689Z' }
+  ];
+
+  for (const s of allSets) {
+    await db.sets.put(s);
   }
 
-  return { success: true, sessionId: 1, message: 'Única sesión cargada: Sesión 1 (3 min, 18 series).' };
+  const allNotes = [
+    { id: 1, exerciseId: 104, note: 'Dice el bro que paseo marítimo', date: '2026-09-28T05:31:31.137Z' },
+    { id: 2, exerciseId: 204, note: 'Crusaito', date: '2026-09-29T05:35:07.058Z' },
+    { id: 3, exerciseId: 402, note: 'Lesión manguito', date: '2026-10-08T05:16:34.488Z' }
+  ];
+
+  for (const n of allNotes) {
+    await db.notes.put(n);
+  }
+
+  return { success: true, message: 'Sesiones 1 y 2 cargadas correctamente (34 series, 3 notas).' };
 }
 
 // Helper functions

@@ -211,6 +211,11 @@ export default function SessionTracker({ workout, onClose }) {
 
     // Complete current set
     async function handleCompleteSet() {
+        if (!sessionId) {
+            alert('Inicializando sesión... Por favor, pulsa en un segundo.');
+            return;
+        }
+
         if (!weight || !reps) {
             alert('Introduce el peso y las repeticiones realizadas');
             return;
@@ -393,8 +398,12 @@ export default function SessionTracker({ workout, onClose }) {
     }, []);
 
     async function completeSession() {
+        if (!sessionId) {
+            alert('Error: No se ha detectado el identificador de sesión.');
+            return;
+        }
         const duration = Math.max(1, Math.floor((Date.now() - startTime) / 1000 / 60));
-        await updateSession(sessionId, { duration });
+        await updateSession(Number(sessionId), { duration });
         clearSession();
 
         if (navigator.vibrate) {
@@ -493,9 +502,12 @@ export default function SessionTracker({ workout, onClose }) {
                                 <Flag size={18} />
                             </button>
                             <button
-                                onClick={() => {
+                                onClick={async () => {
                                     if (window.confirm('¿Seguro que quieres salir? Perderás el progreso de esta sesión.')) {
                                         clearSession();
+                                        if (sessionId) {
+                                            await deleteSession(Number(sessionId));
+                                        }
                                         onClose();
                                     }
                                 }}

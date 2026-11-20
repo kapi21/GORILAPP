@@ -1,9 +1,9 @@
-# 🦍 GorilApp v2.1 - Documento de Traspaso (Handoff)
+# 🦍 GorilApp v2.1.1 - Documento de Traspaso (Handoff)
 
-**Fecha**: 23 Septiembre 2026  
+**Fecha**: 20 Octubre 2026  
 **Autor**: Jimmy80 & Antigravity  
-**Versión**: `2.1.0`  
-**Estado**: Producción Activa / PWA Funcional  
+**Versión**: `2.1.1`  
+**Estado**: Producción Activa / PWA Verificada y Funcional en Móvil  
 **Acceso Remoto**: `https://jamesnas.tail7ea469.ts.net`
 
 ---
@@ -106,3 +106,23 @@ npm start
   - Reestructuración de la botonera inferior de sesión en cuadrícula de dos niveles (`1fr 1fr` para Anterior/Siguiente y fila inferior `100%` para Finalizar Sesión) garantizando 0% de desbordamiento horizontal en pantallas estrechas.
   - Retirada del badge `ONLINE` en `src/components/Layout.jsx` para maximizar la visibilidad del fondo traslúcido y la silueta del gorila.
   - Pantalla Perfil (`src/components/Profile.jsx`) actualizada con la lista de novedades y numeración v2.1.0.
+
+---
+
+## 7. Novedades y Correcciones Críticas (v2.1.1 - 20 Octubre 2026)
+- **Corrección Crítica de Persistencia de Sesiones**:
+  - **Ubicación**: `src/db/database.js`.
+  - **Causa**: Se eliminó la condición errónea `!isCleanSingle` en `initializeDatabase()`, la cual forzaba `db.sessions.clear()` y `db.sets.clear()` cada vez que el usuario completaba una sesión y recargaba la aplicación.
+  - **Solución**: Sustituida por comprobación condicional segura (`sessionsCount === 0`) e inserción idempotente con `put()`. Las sesiones y series del usuario ya no se borran bajo ninguna circunstancia.
+- **Blindaje en Registro y Finalización de Sesiones**:
+  - En `src/components/SessionTracker.jsx`, se validó `sessionId`, se aseguró el casteo a `Number(sessionId)` para compatibilidad con Dexie, y se implementó la eliminación limpia de registros huérfanos solo cuando el usuario pulsa explícitamente el botón "X" de descartar.
+- **Recuperación e Integración de Datos Reales**:
+  - Rescatadas las 16 series completadas de la **Sesión 2** (Empuje / Deltoides / Pectoral) entrenadas el 20/10/2026 (Multipower 45 kg, laterales 10 kg, press plano 40 kg, poleas 12.7 kg, cruces 14.7 kg, crucifix 7.5 kg, press francés 10 kg).
+  - Vinculadas a la cabecera `id: 16` (`workoutId: 2`) y recuperadas las 3 notas personales de ejercicios (*"Paseo marítimo"*, *"Crusaito"*, *"Lesión manguito"*).
+  - Generados los respaldos actualizados en `BACKUP_GORILAPP_MOVIL.json`, `public/backup_sesion_8_ejercicios.json` y `gorilapp-backup-2026-10-20.json`.
+- **Despliegue y Sincronización en Proxmox LXC 111**:
+  - Clave de despliegue actualizada en `scripts/deploy_lxc.py` (cambio local, no commiteado por contener credenciales).
+  - Bundle `dist/` recompilado y transferido al contenedor `111` (`192.168.1.71`), reiniciando el servicio `gorilapp.service` con estado `active` bajo SSL en `https://jamesnas.tail7ea469.ts.net`.
+- **Validación Final en Producción**:
+  - PWA instalada en móvil validada con éxito por el usuario.
+  - Persistencia de sesiones verificada tras recargas y cierres de la app. Cierre de sesión y entrega completada.
