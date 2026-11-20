@@ -1,9 +1,9 @@
-# 🦍 GorilApp v2.1.1 - Documento de Traspaso (Handoff)
+# 🦍 GorilApp v2.2.0 - Documento de Traspaso (Handoff)
 
-**Fecha**: 20 Octubre 2026  
+**Última sesión**: 2026-11-20 — rediseño v2.2.0, analítica de progreso, avisos propios, backups fuera de `public/` y arreglo de caché de la PWA.  
 **Autor**: Jimmy80 & Antigravity  
-**Versión**: `2.1.1`  
-**Estado**: Producción Activa / PWA Verificada y Funcional en Móvil  
+**Versión**: `2.2.0` (desplegada en LXC 111)  
+**Estado**: Producción activa. v2.2.0 verificada en el móvil por Tailscale (el fallo de acceso era el DNS privado de Android).  
 **Acceso Remoto**: `https://jamesnas.tail7ea469.ts.net`
 
 ---
@@ -17,7 +17,7 @@ GorilApp es una aplicación web progresiva (PWA) de alto rendimiento para el seg
 
 ### Frontend & Core
 - **Framework**: React 19 + Vite 7 (SPA).
-- **Estilos**: Vanilla CSS modular (`src/index.css`) con tema deportivo oscuro "Gorilas Team", Glassmorphism, y layout responsive sin desbordamientos en pantallas móviles estrechas.
+- **Estilos**: Vanilla CSS modular (`src/index.css`) con sistema de diseño en `src/tokens.css` (colores, tipografía, espaciado) y `src/base.css`; tema negro cálido con un único rojo de marca, superficies planas, sin degradados ni blur. Los componentes nuevos usan clases CSS; `SessionTracker.jsx` y `WorkoutDetail.jsx` aún tienen estilos en línea (con colores ya tokenizados).
 - **Base de Datos Local**: Dexie.js (IndexedDB en el navegador).
   - Tablas: `workouts`, `exercises`, `sessions`, `sets`.
   - Transacciones robustas con timeout de seguridad (previene bloqueos de carga).
@@ -32,6 +32,7 @@ GorilApp es una aplicación web progresiva (PWA) de alto rendimiento para el seg
   - `3000`: HTTP estándar.
   - `3443`: HTTPS con certificados SSL oficiales de Let's Encrypt generados vía Tailscale.
 - **Enrutamiento**: Fallback SPA compatible con Express 5 (`app.use((req, res) => res.sendFile(...))`).
+- **Caché**: `index.html`, `sw.js`, `workbox-*.js` y manifiestos con `no-cache`; assets con hash a 30 días `immutable`. (Antes `index.html` se cacheaba 1 día y el móvil se quedaba con la versión vieja.)
 
 ---
 
@@ -76,6 +77,8 @@ npm start
 ### Despliegue en Proxmox LXC
 - **Despliegue rápido en caliente**:
   ```powershell
+  # Opcional: $env:GORILAPP_PVE_PASS, GORILAPP_PVE_HOST, GORILAPP_PVE_USER. Si no, pide la contraseña por consola
+  npm run build
   python scripts/deploy_lxc.py
   ```
   *(Empaqueta `dist/`, `server.cjs` y archivos estáticos, los sube por SSH/SFTP al host PVE, los transfiere al LXC 111 y reinicia el servicio en ~3 segundos).*
@@ -92,7 +95,7 @@ npm start
   2. Sesión 2: Pierna Completa & Core - 8 ejercicios.
   3. Sesión 3: Torso Tracciones & Hombro - 7 ejercicios.
   4. Sesión 4: Full Body Dinámico / Brazos - 7 ejercicios.
-- **Respaldo de Sesión Semilla**: Incluido en `public/backup_sesion_8_ejercicios.json`, restaurable desde la pestaña *Perfil*.
+- **Respaldos**: viven en `backups/` (ignorado por git, nunca en `public/`, que se despliega y se sirve). Se restauran desde *Perfil → Importar datos*. La «sesión de ejemplo» está codificada en `importCompletedSessionSeed()` de `src/db/database.js`.
 - **Editor de Series**: Modal compacto (`src/components/EditSetModal.jsx`) sin scroll para corregir peso, repeticiones o RIR sobre la marcha.
 
 ---
@@ -126,3 +129,28 @@ npm start
 - **Validación Final en Producción**:
   - PWA instalada en móvil validada con éxito por el usuario.
   - Persistencia de sesiones verificada tras recargas y cierres de la app. Cierre de sesión y entrega completada.
+
+---
+
+## 8. Hecho reciente (2026-11-20 — v2.2.0)
+- **Seguridad**: contraseña de Proxmox fuera del código (`scripts/deploy_lxc.py` y `create_and_deploy_lxc.py` leen `GORILAPP_PVE_PASS` o la piden). Una contraseña anterior sigue en el historial de git (commits previos a `c4e6d77`): cámbiala si el repo es o será público. `.gitignore` excluye `.env*`, `backups/`, `.hallmark/` y los JSON de backup.
+- **Backups**: se movieron a `backups/` porque `public/` los publicaba en HTTPS. `deploy_lxc.py` borra los `*backup*.json` del LXC en cada despliegue.
+- **Rediseño (Hallmark, full, app screen)**: `src/tokens.css`, `src/base.css`, `src/index.css` reescritos; `Layout`, `WorkoutList`, `History`, `Profile` y `ProgressCharts` rehechos con clases. sloplint: 108 FAIL → 0. Alias heredados (`--primary`, `--bg-card`…) siguen definidos en `tokens.css`.
+- **Analítica**: `src/utils/analytics.js` (1RM Epley/Brzycki, volumen, récords, tendencia sin `NaN`), `getExerciseSets()` en `database.js`, gráfica en `ProgressChart.jsx` cargada con `React.lazy` (JS inicial 820 kB → 479 kB).
+- **Avisos propios**: `src/components/Feedback.jsx` (`FeedbackProvider`, `useFeedback()` con `toast` y `confirm`) sustituye todos los `alert()` y `confirm()`.
+- **Bug corregido**: `SessionTracker.jsx` usaba `deleteSession` sin importarla (la X de salir fallaba tras confirmar).
+- **Caché PWA**: ver sección 2.
+- **Commits**: `c4e6d77`, `bf1d3f9`, `86a416b`, `e602f32` y los de esta tanda de docs. Push a GitHub solicitado al cerrar la sesión.
+
+## 9. Pendiente / próximos pasos
+- Migrar a clases CSS los estilos en línea de `SessionTracker.jsx` (~89) y `WorkoutDetail.jsx` (~71); `EditSetModal` y los timers también tienen.
+- ESLint: `Date.now()` impuro en `RestTimer.jsx` (`react-hooks/purity`) y dependencia en `NotesModal.jsx`; `useFeedback` exportado junto al componente en `Feedback.jsx`.
+- `IntroSplash.jsx`: vídeo sin `poster`.
+- Fase 3 del ROADMAP (descanso automático) y Fase 4 (CSV, rutinas propias).
+- Renovar el certificado de Let's Encrypt de Tailscale antes del **2026-12-20** (en `/opt/gorilapp/.certs/`).
+
+## 10. Trucos y problemas conocidos
+- **Acceso por Tailscale falla en el móvil**: probar a desactivar el DNS privado de Android o reiniciar la VPN de Tailscale. El servidor, el DNAT y el certificado estaban correctos.
+- **Móvil con versión antigua**: cerrar la pestaña/PWA y reabrir (a veces dos veces). Borrar los datos del sitio elimina IndexedDB: exportar backup antes.
+- El deploy necesita la contraseña de root de Proxmox de forma interactiva; en sesiones de Claude se lanza en una pestaña de terminal y la escribe el usuario.
+- Sin `puppeteer-core` no funciona el tier de render de sloplint (`--render`).

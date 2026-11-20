@@ -16,11 +16,11 @@ Plan de evolución técnica y funcional para futuras versiones de GorilApp.
 
 ---
 
-## 🚀 Fase 2: Analítica Deportiva y Métricas de Rendimiento *(Próxima Fase)*
-- [ ] **Estimación de 1RM Automática**: Cálculo basado en las fórmulas de Brzycki y Epley a partir de series con RIR registrado.
-- [ ] **Gráficas de Progresión por Ejercicio**: Visualización temporal de carga levantada y volumen total por sesión en `ProgressCharts.jsx`.
+## 🚀 Fase 2: Analítica Deportiva y Métricas de Rendimiento *(PARCIAL, v2.2.0)*
+- [x] **Estimación de 1RM Automática**: media de Epley y Brzycki (Epley por encima de 12 reps) en `src/utils/analytics.js`.
+- [x] **Gráficas de Progresión por Ejercicio**: peso máximo, 1RM y volumen por sesión, con rangos de 30/90/180 días y todo.
 - [ ] **Volumen Semanal Efectivo**: Conteo de series efectivas (RIR ≤ 3) por grupo muscular acumuladas en la semana.
-- [ ] **Récords Personales (PRs)**: Notificación visual destacada cuando se supera la mejor marca de un ejercicio.
+- [x] **Récords Personales (PRs)**: marcados en la gráfica y resumidos en un aviso en Progreso. *(Pendiente: avisar en el momento de registrar la serie en `SessionTracker`.)*
 
 ---
 
@@ -35,3 +35,11 @@ Plan de evolución técnica y funcional para futuras versiones de GorilApp.
 - [ ] **Exportación a CSV / Excel**: Descarga de registros históricos para análisis externo.
 - [ ] **Gestor de Rutinas Personalizadas**: Interfaz para crear nuevos bloques (ej. "Rutina Octubre / Hipertrofia") y alternar entre ellos sin perder los anteriores.
 - [ ] **Sincronización P2P o Nube Opcional**: Copia de seguridad automática cifrada hacia un bucket S3 o carpeta compartida de Proxmox/Synology.
+
+---
+
+## 🎨 Fase 5: Pulido de UI y deuda técnica
+- [x] Sistema de diseño con tokens (`tokens.css`, `base.css`) y avisos propios sin `alert()`/`confirm()` (v2.2.0).
+- [ ] Migrar estilos en línea de `SessionTracker.jsx` y `WorkoutDetail.jsx` a clases CSS.
+- [ ] Corregir errores de ESLint (`RestTimer.jsx`, `NotesModal.jsx`) y añadir `poster` al vídeo de la intro.
+- [ ] Atrapar el foco también en `EditSetModal` y el resto de modales antiguos.

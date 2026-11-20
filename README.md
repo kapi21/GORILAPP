@@ -8,6 +8,13 @@ Aplicación PWA diseñada para registrar tus entrenamientos de fuerza de forma r
 
 ## 📜 Historial de Cambios
 
+### v2.2.0 - Rediseño, Análisis de Progreso & Avisos Propios 🦍
+- **Rediseño**: negro cálido con rojo de marca, superficies planas, mejor contraste y accesibilidad (navegación con `aria-current`, enlace «Saltar al contenido»).
+- **Progreso**: 1RM estimado (Epley/Brzycki), volumen por sesión, récords personales y tendencia fiable, con gráficas cargadas bajo demanda.
+- **Avisos propios**: confirmaciones y mensajes integrados, sin ventanas del navegador.
+- **Historial**: filtro por rutina y resumen de series y volumen.
+- **Privacidad**: las copias de seguridad ya no se publican con la app.
+
 ### v2.1.0 - Navegación Libre, Segundo Plano & Intro Cinemática 🦍
 - **Navegación No Secuencial**: Selector de ejercicios táctil en cabecera con indicadores (`0/3`, `1/3`, `✓ 3/3`) para saltar de máquina sin bloqueos.
 - **Fin de Sesión Protegido**: Botón dedicado y modal que advierte sobre ejercicios incompletos antes de permitir cerrar.
