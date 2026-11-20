@@ -121,7 +121,7 @@ npm start
   - Vinculadas a la cabecera `id: 16` (`workoutId: 2`) y recuperadas las 3 notas personales de ejercicios (*"Paseo marítimo"*, *"Crusaito"*, *"Lesión manguito"*).
   - Generados los respaldos actualizados en `BACKUP_GORILAPP_MOVIL.json`, `public/backup_sesion_8_ejercicios.json` y `gorilapp-backup-2026-10-20.json`.
 - **Despliegue y Sincronización en Proxmox LXC 111**:
-  - Clave de despliegue actualizada en `scripts/deploy_lxc.py` (cambio local, no commiteado por contener credenciales).
+  - Clave de despliegue actualizada en `scripts/deploy_lxc.py` (ya sin credenciales en el repo: se lee de `GORILAPP_PVE_PASS` o se pide por consola).
   - Bundle `dist/` recompilado y transferido al contenedor `111` (`192.168.1.71`), reiniciando el servicio `gorilapp.service` con estado `active` bajo SSL en `https://jamesnas.tail7ea469.ts.net`.
 - **Validación Final en Producción**:
   - PWA instalada en móvil validada con éxito por el usuario.

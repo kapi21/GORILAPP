@@ -2,6 +2,7 @@
 """Script de creación y despliegue del contenedor LXC 111 (gorilapp) en Proxmox."""
 from __future__ import annotations
 
+import getpass
 import os
 import sys
 import tarfile
@@ -21,9 +22,9 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 
 # Cargar configuración Proxmox
-PVE_HOST = "192.168.1.58"
-PVE_USER = "root"
-PVE_PASS = "Jaime1980@"
+PVE_HOST = os.environ.get("GORILAPP_PVE_HOST", "192.168.1.58")
+PVE_USER = os.environ.get("GORILAPP_PVE_USER", "root")
+PVE_PASS = os.environ.get("GORILAPP_PVE_PASS") or getpass.getpass(f"Contrasena de {PVE_USER}@{PVE_HOST}: ")
 VMID = "111"
 IP = "192.168.1.71"
 HOSTNAME = "gorilapp"

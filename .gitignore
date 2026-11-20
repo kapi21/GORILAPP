@@ -34,3 +34,8 @@ android/.gradle/
 android/app/build/
 
 
+
+.env
+.env.*
+BACKUP_*.json
+gorilapp-backup-*.json
