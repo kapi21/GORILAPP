@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Download, Smartphone, Check } from 'lucide-react';
+import { useFeedback } from './Feedback';
 
 export default function InstallPwaPrompt() {
+    const { toast } = useFeedback();
     const [deferredPrompt, setDeferredPrompt] = useState(null);
     const [isInstalled, setIsInstalled] = useState(false);
     const [isIos, setIsIos] = useState(false);
@@ -47,21 +49,21 @@ export default function InstallPwaPrompt() {
         } else if (isIos) {
             setShowIosGuide(!showIosGuide);
         } else {
-            alert('Para instalar la aplicación, pulsa el menú de 3 puntos de tu navegador (⋮) y selecciona "Añadir a la pantalla de inicio" o "Instalar aplicación".');
+            toast('Para instalar: abre el menú del navegador (⋮) y elige «Añadir a la pantalla de inicio» o «Instalar aplicación».', 'info', 8000);
         }
     };
 
     if (isInstalled) {
         return (
             <div style={{
-                background: 'rgba(76, 175, 80, 0.15)',
-                border: '1px solid rgba(76, 175, 80, 0.3)',
+                background: 'var(--ok-15)',
+                border: '1px solid var(--ok-30)',
                 borderRadius: 'var(--radius-lg)',
                 padding: '12px 16px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
-                color: '#81c784',
+                color: 'var(--ok-soft)',
                 fontSize: '0.85rem',
                 fontWeight: 600,
                 marginTop: '12px'
@@ -74,7 +76,7 @@ export default function InstallPwaPrompt() {
 
     return (
         <div style={{
-            background: 'linear-gradient(135deg, rgba(211, 47, 47, 0.25) 0%, rgba(30, 20, 20, 0.9) 100%)',
+            background: 'linear-gradient(135deg, var(--red-25) 0%, var(--paperwarm-90) 100%)',
             border: '1px solid var(--primary)',
             borderRadius: 'var(--radius-lg)',
             padding: '14px',
@@ -82,9 +84,9 @@ export default function InstallPwaPrompt() {
         }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <Smartphone size={24} color="#ff8a80" />
+                    <Smartphone size={24} color="var(--color-accent-soft)" />
                     <div>
-                        <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#FFFFFF' }}>
+                        <div style={{ fontWeight: 800, fontSize: '0.95rem', color: 'var(--color-white)' }}>
                             Instalar GorilApp en el móvil
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
@@ -116,15 +118,15 @@ export default function InstallPwaPrompt() {
                 <div style={{
                     marginTop: '12px',
                     padding: '10px',
-                    background: 'rgba(0, 0, 0, 0.5)',
+                    background: 'var(--k-50)',
                     borderRadius: 'var(--radius-md)',
                     fontSize: '0.8rem',
-                    color: '#ffcdd2',
+                    color: 'var(--color-accent-soft)',
                     lineHeight: '1.4'
                 }}>
                     <strong>Cómo instalar en iPhone / iPad:</strong><br />
                     1. En Safari, pulsa el botón <strong>Compartir</strong> (icono de cuadrado con flecha hacia arriba ⬆).<br />
-                    2. Desliza hacia abajo y selecciona <strong>"Añadir a la pantalla de inicio"</strong>.
+                    2. Desliza hacia abajo y selecciona <strong>«Añadir a la pantalla de inicio»</strong>.
                 </div>
             )}
         </div>

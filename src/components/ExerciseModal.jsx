@@ -64,7 +64,7 @@ export default function ExerciseModal({ isOpen = true, onClose, onSave, initialD
                     <h3 style={{ margin: 0, color: 'white' }}>
                         {data ? 'Editar Ejercicio' : 'Nuevo Ejercicio'}
                     </h3>
-                    <button onClick={onClose} className="btn-icon" style={{ background: 'rgba(255, 255, 255, 0.1)', color: 'white' }}>
+                    <button onClick={onClose} className="btn-icon" style={{ background: 'var(--w-10)', color: 'white' }}>
                         <X size={24} />
                     </button>
                 </div>

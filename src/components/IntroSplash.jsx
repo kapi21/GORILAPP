@@ -43,7 +43,7 @@ export default function IntroSplash({ onFinish }) {
             position: 'fixed',
             inset: 0,
             zIndex: 9999,
-            background: '#0a0a0a',
+            background: 'var(--color-paper)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -73,16 +73,16 @@ export default function IntroSplash({ onFinish }) {
                     top: '20px',
                     right: '20px',
                     zIndex: 10000,
-                    background: 'rgba(0, 0, 0, 0.65)',
-                    color: '#FFFFFF',
-                    border: '1px solid rgba(255, 255, 255, 0.25)',
+                    background: 'var(--k-65)',
+                    color: 'var(--color-white)',
+                    border: '1px solid var(--w-25)',
                     borderRadius: '20px',
                     padding: '8px 16px',
                     fontSize: '0.85rem',
                     fontWeight: 700,
                     cursor: 'pointer',
                     backdropFilter: 'blur(8px)',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.5)'
+                    boxShadow: '0 4px 12px var(--k-50)'
                 }}
             >
                 Saltar intro ✕
@@ -98,9 +98,9 @@ export default function IntroSplash({ onFinish }) {
                         bottom: '24px',
                         left: '20px',
                         zIndex: 10000,
-                        background: 'rgba(0, 0, 0, 0.65)',
-                        color: muted ? '#ff8a80' : '#4caf50',
-                        border: '1px solid rgba(255, 255, 255, 0.25)',
+                        background: 'var(--k-65)',
+                        color: muted ? 'var(--color-accent-soft)' : 'var(--color-success)',
+                        border: '1px solid var(--w-25)',
                         borderRadius: '50%',
                         width: '42px',
                         height: '42px',
@@ -125,7 +125,7 @@ export default function IntroSplash({ onFinish }) {
                         position: 'absolute',
                         zIndex: 10000,
                         background: 'var(--gradient-primary)',
-                        color: '#FFFFFF',
+                        color: 'var(--color-white)',
                         border: 'none',
                         borderRadius: '30px',
                         padding: '14px 28px',
@@ -135,7 +135,7 @@ export default function IntroSplash({ onFinish }) {
                         display: 'flex',
                         alignItems: 'center',
                         gap: '10px',
-                        boxShadow: '0 6px 20px rgba(211, 47, 47, 0.6)'
+                        boxShadow: '0 6px 20px var(--red-60)'
                     }}
                 >
                     <Play size={20} />

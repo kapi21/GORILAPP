@@ -1,12 +1,27 @@
 import { useState, useEffect } from 'react';
-import { Download, Upload, Trash2, Database, RefreshCw } from 'lucide-react';
+import { Download, Upload, Trash2, Database, RefreshCw, Check } from 'lucide-react';
 import { exportData, importData, clearAllData, getDatabaseStats } from '../db/backup';
 import { syncRutinaSeptiembre, importCompletedSessionSeed } from '../db/database';
 import InstallPwaPrompt from './InstallPwaPrompt';
+import { useFeedback } from './Feedback';
+
+const APP_VERSION = '2.2.0';
+
+const NEWS = [
+    { title: 'Análisis de progreso', text: 'Récords personales, 1RM estimado, volumen por sesión y tendencia fiable en cada ejercicio.' },
+    { title: 'Avisos propios', text: 'Confirmaciones y mensajes integrados en la app, sin ventanas del navegador.' },
+    { title: 'Diseño renovado', text: 'Superficies planas, mejor contraste, lectura más clara en el gimnasio y accesibilidad mejorada.' },
+    { title: 'Datos protegidos', text: 'Las copias de seguridad ya no se publican con la app.' }
+];
+
+const FEATURES = [
+    { title: '100 % privado y offline', text: 'IndexedDB (Dexie) local y PWA instalable.' },
+    { title: 'Timers pro', text: 'Tabata, EMOM, AMRAP, For Time y Clock.' }
+];
 
 export default function Profile() {
+    const { toast, confirm } = useFeedback();
     const [stats, setStats] = useState(null);
-    const [message, setMessage] = useState('');
     const [syncing, setSyncing] = useState(false);
 
     useEffect(() => {
@@ -22,257 +37,160 @@ export default function Profile() {
         setSyncing(true);
         try {
             const res = await syncRutinaSeptiembre();
-            setMessage(res.message);
+            toast(res.message);
             await loadStats();
         } catch (err) {
-            setMessage('Error al sincronizar: ' + err.message);
+            toast('Error al sincronizar: ' + err.message, 'error');
         } finally {
             setSyncing(false);
-            setTimeout(() => setMessage(''), 4000);
         }
     }
 
     async function handleLoadSeedSession() {
+        const ok = await confirm({
+            title: '¿Cargar la sesión de ejemplo?',
+            message: 'Sustituye el historial, las series y las notas actuales por la sesión de ejemplo.',
+            confirmLabel: 'Cargar y sustituir',
+            danger: true
+        });
+        if (!ok) return;
         try {
             const res = await importCompletedSessionSeed();
-            setMessage(res.message);
+            toast(res.message);
             await loadStats();
         } catch (err) {
-            setMessage('Error al cargar la sesión: ' + err.message);
-        } finally {
-            setTimeout(() => setMessage(''), 4000);
+            toast('Error al cargar la sesión: ' + err.message, 'error');
         }
     }
 
     async function handleExport() {
         const result = await exportData();
-        setMessage(result.message);
-        setTimeout(() => setMessage(''), 3000);
+        toast(result.message, result.success === false ? 'error' : 'success');
     }
 
     async function handleImport(event) {
         const file = event.target.files[0];
         if (!file) return;
 
-        const confirmReplace = window.confirm(
-            '¿Quieres reemplazar todos los datos existentes?\n\n' +
-            'SÍ = Borra todo y carga el backup\n' +
-            'NO = Añade el backup a los datos actuales'
-        );
+        const replace = await confirm({
+            title: '¿Cómo importar la copia?',
+            message: 'Reemplazar borra los datos actuales y carga la copia. Añadir mantiene los actuales y suma los de la copia.',
+            confirmLabel: 'Reemplazar todo',
+            cancelLabel: 'Añadir a lo existente',
+            danger: true
+        });
 
-        const result = await importData(file, confirmReplace);
-        setMessage(result.message);
-        setTimeout(() => setMessage(''), 3000);
-
-        if (result.success) {
-            loadStats();
-        }
-
-        // Reset file input
+        const result = await importData(file, replace);
+        toast(result.message, result.success ? 'success' : 'error');
+        if (result.success) loadStats();
         event.target.value = '';
     }
 
     async function handleClearData() {
-        const confirm = window.confirm(
-            '⚠️ ADVERTENCIA ⚠️\n\n' +
-            'Esto eliminará TODOS tus datos:\n' +
-            '- Historial de entrenamientos\n' +
-            '- Series registradas\n' +
-            '- Notas\n\n' +
-            '¿Estás seguro?\n\n' +
-            'Recomendación: Exporta un backup antes de continuar.'
-        );
+        const first = await confirm({
+            title: '¿Borrar todos los datos?',
+            message: 'Se eliminarán el historial, las series y las notas. Exporta una copia antes de continuar.',
+            confirmLabel: 'Continuar',
+            danger: true
+        });
+        if (!first) return;
 
-        if (!confirm) return;
-
-        const doubleConfirm = window.confirm('¿Estás COMPLETAMENTE seguro? Esta acción no se puede deshacer.');
-
-        if (!doubleConfirm) return;
+        const second = await confirm({
+            title: 'Última confirmación',
+            message: 'Esta acción no se puede deshacer.',
+            confirmLabel: 'Borrar todo',
+            cancelLabel: 'Me lo pienso',
+            danger: true
+        });
+        if (!second) return;
 
         const result = await clearAllData();
-        setMessage(result.message);
-        setTimeout(() => setMessage(''), 3000);
-
-        if (result.success) {
-            loadStats();
-        }
+        toast(result.message, result.success ? 'success' : 'error');
+        if (result.success) loadStats();
     }
 
     return (
-        <div className="container animate-fadeIn" style={{ paddingTop: 'var(--spacing-xl)', paddingBottom: 'var(--spacing-xl)' }}>
-            <h2 style={{ marginBottom: 'var(--spacing-lg)' }}>Perfil</h2>
+        <div className="container page animate-fadeIn">
+            <h2 className="page-title">Perfil</h2>
 
-            <div className="card" style={{ textAlign: 'center', padding: 'var(--spacing-2xl)' }}>
-                <img
-                    src="/logo.png"
-                    alt="GorilApp Logo"
-                    style={{
-                        height: '120px',
-                        width: '120px',
-                        objectFit: 'contain',
-                        margin: '0 auto var(--spacing-md)'
-                    }}
-                />
-                <h3 style={{ marginBottom: 'var(--spacing-sm)' }}>GorilApp</h3>
-                <p style={{ color: 'var(--text-secondary)', marginBottom: 'var(--spacing-xl)' }}>
-                    Tu gymbro de entrenamiento
-                </p>
+            <section className="card profile-hero">
+                <img src="/logo.png" alt="GorilApp" className="profile-logo" />
+                <h3>GorilApp</h3>
+                <p className="text-secondary">Tu gymbro de entrenamiento</p>
+                <p className="meta">Versión {APP_VERSION} · Desarrollado por Jimmy80</p>
+            </section>
 
-                <div style={{
-                    background: 'var(--bg-input)',
-                    padding: 'var(--spacing-lg)',
-                    borderRadius: 'var(--radius-lg)',
-                    textAlign: 'left'
-                }}>
-                    <h4 style={{ marginBottom: 'var(--spacing-md)' }}>Novedades v2.1</h4>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-                        <li style={{ padding: 'var(--spacing-sm) 0', borderBottom: '1px solid var(--border)' }}>
-                            🆕 <strong>Navegación Libre de Ejercicios</strong>: Selector superior táctil para saltar entre máquinas a tu propio ritmo
+            <section className="card section-gap" aria-labelledby="news-title">
+                <h4 id="news-title">Novedades de la versión {APP_VERSION}</h4>
+                <ul className="feature-list">
+                    {NEWS.map(item => (
+                        <li key={item.title}>
+                            <Check size={18} aria-hidden="true" className="feature-icon" />
+                            <span><strong>{item.title}.</strong> {item.text}</span>
                         </li>
-                        <li style={{ padding: 'var(--spacing-sm) 0', borderBottom: '1px solid var(--border)' }}>
-                            🆕 <strong>Fin de Sesión Protegido</strong>: Modal con advertencia detallada de ejercicios pendientes
+                    ))}
+                    {FEATURES.map(item => (
+                        <li key={item.title}>
+                            <Check size={18} aria-hidden="true" className="feature-icon feature-icon-ok" />
+                            <span><strong>{item.title}.</strong> {item.text}</span>
                         </li>
-                        <li style={{ padding: 'var(--spacing-sm) 0', borderBottom: '1px solid var(--border)' }}>
-                            🆕 <strong>Segundo Plano Continuo</strong>: Auto-guardado en tiempo real y descanso con reloj absoluto en móvil
-                        </li>
-                        <li style={{ padding: 'var(--spacing-sm) 0', borderBottom: '1px solid var(--border)' }}>
-                            🆕 <strong>Intro Cinemática</strong>: Apertura fluida con vídeo inicial y opción de salto instantáneo
-                        </li>
-                        <li style={{ padding: 'var(--spacing-sm) 0', borderBottom: '1px solid var(--border)' }}>
-                            🆕 <strong>Diseño Móvil Sin Desbordes</strong>: Botón finalizar en ancho completo y cabecera despejada
-                        </li>
-                        <li style={{ padding: 'var(--spacing-sm) 0', borderBottom: '1px solid var(--border)' }}>
-                            ✅ <strong>100% Privado & Offline</strong>: IndexedDB (Dexie) local y PWA instalable
-                        </li>
-                        <li style={{ padding: 'var(--spacing-sm) 0' }}>
-                            ✅ <strong>Timers Pro</strong>: Tabata, EMOM, AMRAP, For Time y Clock
-                        </li>
-                    </ul>
-                </div>
+                    ))}
+                </ul>
+            </section>
 
-                <p style={{ marginTop: 'var(--spacing-xl)', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
-                    Versión 2.1.0 - Desarrollado por Jimmy80
-                </p>
+            <div className="section-gap">
+                <InstallPwaPrompt />
             </div>
 
-            {/* PWA Install Action Card */}
-            <InstallPwaPrompt />
-
-            {/* Database Statistics */}
             {stats && (
-                <div className="card" style={{ marginTop: 'var(--spacing-lg)' }}>
-                    <h4 style={{ marginBottom: 'var(--spacing-md)', display: 'flex', alignItems: 'center', gap: 'var(--spacing-sm)' }}>
-                        <Database size={20} />
-                        Estadísticas de la Base de Datos
+                <section className="card section-gap" aria-labelledby="db-title">
+                    <h4 id="db-title" className="row">
+                        <Database size={20} aria-hidden="true" />
+                        Datos en este dispositivo
                     </h4>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--spacing-md)' }}>
-                        <div style={{ background: 'var(--bg-input)', padding: 'var(--spacing-md)', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
-                            <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--primary)' }}>{stats.sessions}</div>
-                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Sesiones</div>
-                        </div>
-                        <div style={{ background: 'var(--bg-input)', padding: 'var(--spacing-md)', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
-                            <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--primary)' }}>{stats.sets}</div>
-                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Series</div>
-                        </div>
-                        <div style={{ background: 'var(--bg-input)', padding: 'var(--spacing-md)', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
-                            <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--primary)' }}>{stats.exercises}</div>
-                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Ejercicios</div>
-                        </div>
-                        <div style={{ background: 'var(--bg-input)', padding: 'var(--spacing-md)', borderRadius: 'var(--radius-md)', textAlign: 'center' }}>
-                            <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--primary)' }}>{stats.notes}</div>
-                            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Notas</div>
-                        </div>
+                    <div className="stats">
+                        <div className="stat"><div className="stat-value stat-accent">{stats.sessions}</div><div className="stat-label">Sesiones</div></div>
+                        <div className="stat"><div className="stat-value stat-accent">{stats.sets}</div><div className="stat-label">Series</div></div>
+                        <div className="stat"><div className="stat-value stat-accent">{stats.exercises}</div><div className="stat-label">Ejercicios</div></div>
+                        <div className="stat"><div className="stat-value stat-accent">{stats.notes}</div><div className="stat-label">Notas</div></div>
                     </div>
-                </div>
+                </section>
             )}
 
-            {/* Rutinas & Bloques */}
-            <div className="card" style={{ marginTop: 'var(--spacing-lg)' }}>
-                <h4 style={{ marginBottom: 'var(--spacing-sm)' }}>Programación de Rutinas</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: 'var(--spacing-md)' }}>
-                    Carga o restablece la <strong>Rutina Septiembre</strong> (4 sesiones, 30 ejercicios con RIR por serie y soporte multimedia).
+            <section className="card section-gap" aria-labelledby="routine-title">
+                <h4 id="routine-title">Programación de rutinas</h4>
+                <p className="meta">
+                    Carga o restablece la <strong>Rutina Septiembre</strong>: 4 sesiones, 30 ejercicios con RIR por serie y soporte multimedia.
                 </p>
-                <button
-                    onClick={handleSyncSeptiembre}
-                    disabled={syncing}
-                    className="btn btn-primary"
-                    style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                >
-                    <RefreshCw size={18} className={syncing ? 'spinner' : ''} />
-                    {syncing ? 'Sincronizando...' : 'Recargar / Sincronizar Rutina Septiembre'}
+                <button type="button" onClick={handleSyncSeptiembre} disabled={syncing} className="btn btn-primary btn-block">
+                    <RefreshCw size={18} aria-hidden="true" className={syncing ? 'animate-spin' : ''} />
+                    {syncing ? 'Sincronizando…' : 'Sincronizar Rutina Septiembre'}
                 </button>
-            </div>
+            </section>
 
-            {/* Backup & Restore */}
-            <div className="card" style={{ marginTop: 'var(--spacing-lg)' }}>
-                <h4 style={{ marginBottom: 'var(--spacing-md)' }}>Backup y Restauración</h4>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginBottom: 'var(--spacing-lg)' }}>
-                    Exporta tus datos para hacer backup o importa datos desde otro dispositivo
-                </p>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-                    {/* Cargar Sesion Seed Button */}
-                    <button
-                        onClick={handleLoadSeedSession}
-                        className="btn btn-accent"
-                        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                    >
-                        <RefreshCw size={18} />
-                        Cargar Sesión 1 (8 Ejercicios Completados)
+            <section className="card section-gap" aria-labelledby="backup-title">
+                <h4 id="backup-title">Copia de seguridad</h4>
+                <p className="meta">Exporta tus datos o impórtalos desde otro dispositivo.</p>
+                <div className="stack">
+                    <button type="button" onClick={handleExport} className="btn btn-primary btn-block">
+                        <Download size={20} aria-hidden="true" />
+                        Exportar datos
                     </button>
-
-                    {/* Export Button */}
-                    <button
-                        onClick={handleExport}
-                        className="btn btn-primary"
-                        style={{ width: '100%' }}
-                    >
-                        <Download size={20} />
-                        Exportar Datos (Backup)
-                    </button>
-
-                    {/* Import Button */}
-                    <label className="btn btn-secondary" style={{ width: '100%', cursor: 'pointer', margin: 0 }}>
-                        <Upload size={20} />
-                        Importar Datos
-                        <input
-                            type="file"
-                            accept=".json"
-                            onChange={handleImport}
-                            style={{ display: 'none' }}
-                        />
+                    <label className="btn btn-secondary btn-block file-button">
+                        <Upload size={20} aria-hidden="true" />
+                        Importar datos
+                        <input type="file" accept=".json" onChange={handleImport} className="visually-hidden-input" />
                     </label>
-
-                    {/* Clear Data Button */}
-                    <button
-                        onClick={handleClearData}
-                        className="btn"
-                        style={{
-                            width: '100%',
-                            background: 'var(--error)',
-                            color: 'white'
-                        }}
-                    >
-                        <Trash2 size={20} />
-                        Borrar Todos los Datos
+                    <button type="button" onClick={handleLoadSeedSession} className="btn btn-secondary btn-block">
+                        <RefreshCw size={18} aria-hidden="true" />
+                        Cargar sesión de ejemplo
+                    </button>
+                    <button type="button" onClick={handleClearData} className="btn btn-danger btn-block">
+                        <Trash2 size={20} aria-hidden="true" />
+                        Borrar todos los datos
                     </button>
                 </div>
-
-                {/* Message */}
-                {message && (
-                    <div style={{
-                        marginTop: 'var(--spacing-md)',
-                        padding: 'var(--spacing-md)',
-                        background: message.includes('Error') ? 'var(--error)' : 'var(--success)',
-                        color: 'white',
-                        borderRadius: 'var(--radius-md)',
-                        fontSize: '0.875rem',
-                        textAlign: 'center'
-                    }}>
-                        {message}
-                    </div>
-                )}
-            </div>
+            </section>
         </div>
     );
 }

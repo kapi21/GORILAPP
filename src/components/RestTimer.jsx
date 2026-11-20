@@ -76,7 +76,7 @@ export default function RestTimer({ duration, onComplete, onSkip }) {
 
                 {/* Circular Progress */}
                 <div style={{ position: 'relative', width: '200px', height: '200px', margin: '0 auto var(--spacing-xl)' }}>
-                    <svg width="200" height="200" style={{ transform: 'rotate(-90deg)' }}>
+                    <svg aria-hidden="true" width="200" height="200" style={{ transform: 'rotate(-90deg)' }}>
                         <circle
                             cx="100"
                             cy="100"

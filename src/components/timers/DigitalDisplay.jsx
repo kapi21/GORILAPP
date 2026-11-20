@@ -26,11 +26,11 @@ export default function DigitalDisplay({ time, size = 'md', label = '' }) {
 
     return (
         <div style={{
-            background: '#000000',
+            background: 'var(--color-black)',
             borderRadius: 'var(--radius-lg)',
             padding: config.padding,
-            border: '2px solid #1A1A1A',
-            boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 20px rgba(211, 47, 47, 0.3)',
+            border: '2px solid var(--color-paper-2)',
+            boxShadow: 'inset 0 2px 8px var(--k-80), 0 0 20px var(--red-30)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -39,7 +39,7 @@ export default function DigitalDisplay({ time, size = 'md', label = '' }) {
         }}>
             {label && (
                 <div style={{
-                    color: '#D32F2F',
+                    color: 'var(--color-accent)',
                     fontSize: '0.875rem',
                     fontWeight: 600,
                     marginBottom: 'var(--spacing-sm)',
@@ -52,15 +52,15 @@ export default function DigitalDisplay({ time, size = 'md', label = '' }) {
             )}
 
             <div style={{
-                fontFamily: "'Courier New', 'Courier', monospace",
+                fontFamily: 'var(--font-mono)',
                 fontSize: config.fontSize,
                 fontWeight: 700,
-                color: '#FF3333',
+                color: 'var(--live-red)',
                 textShadow: `
-                    0 0 10px rgba(255, 51, 51, 0.8),
-                    0 0 20px rgba(255, 51, 51, 0.6),
-                    0 0 30px rgba(255, 51, 51, 0.4),
-                    0 0 40px rgba(255, 51, 51, 0.2)
+                    0 0 10px var(--led-80),
+                    0 0 20px var(--led-60),
+                    0 0 30px var(--led-40),
+                    0 0 40px var(--led-20)
                 `,
                 letterSpacing: config.letterSpacing,
                 lineHeight: 1,

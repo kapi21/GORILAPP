@@ -53,8 +53,8 @@ export default function CountdownStart({ duration = 10, onComplete, onCancel }) 
                         alignItems: 'center',
                         gap: '8px',
                         padding: '12px 20px',
-                        background: 'rgba(255, 255, 255, 0.1)',
-                        border: '1px solid rgba(255, 255, 255, 0.2)'
+                        background: 'var(--w-10)',
+                        border: '1px solid var(--w-20)'
                     }}
                 >
                     <X size={24} />
@@ -89,7 +89,7 @@ export default function CountdownStart({ duration = 10, onComplete, onCancel }) 
                     {countdown <= 3 && countdown > 0 && (
                         <div style={{
                             fontSize: '2rem',
-                            color: '#FF3333',
+                            color: 'var(--live-red)',
                             fontWeight: 800,
                             textTransform: 'uppercase',
                             animation: 'pulse 0.5s ease-in-out infinite'

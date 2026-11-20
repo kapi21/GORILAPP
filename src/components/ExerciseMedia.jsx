@@ -46,7 +46,7 @@ export default function ExerciseMedia({
                     position: 'relative',
                     overflow: 'hidden',
                     borderRadius: 'var(--radius-md)',
-                    background: '#121212',
+                    background: 'var(--color-paper)',
                     cursor: onClick ? 'pointer' : 'default',
                     ...style
                 }}
@@ -73,7 +73,7 @@ export default function ExerciseMedia({
                 style={{
                     height,
                     width,
-                    background: 'linear-gradient(135deg, #1f1f1f 0%, #141414 100%)',
+                    background: 'linear-gradient(135deg, var(--color-paper-3) 0%, var(--color-paper) 100%)',
                     borderRadius: 'var(--radius-md)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -105,7 +105,7 @@ export default function ExerciseMedia({
                 position: 'relative',
                 overflow: 'hidden',
                 borderRadius: 'var(--radius-md)',
-                background: '#121212',
+                background: 'var(--color-paper)',
                 cursor: onClick ? 'pointer' : 'default',
                 border: '1px solid var(--border)',
                 ...style
@@ -141,7 +141,7 @@ export default function ExerciseMedia({
                     position: 'absolute',
                     bottom: '6px',
                     right: '6px',
-                    background: 'rgba(0, 0, 0, 0.65)',
+                    background: 'var(--k-65)',
                     padding: '2px 6px',
                     borderRadius: '10px',
                     fontSize: '0.65rem',

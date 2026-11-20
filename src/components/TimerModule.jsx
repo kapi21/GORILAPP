@@ -74,7 +74,7 @@ export default function TimerModule({ onBack }) {
                         <button
                             onClick={onBack}
                             className="btn-icon"
-                            style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}
+                            style={{ background: 'var(--w-20)', color: 'white' }}
                         >
                             <ArrowLeft size={24} />
                         </button>

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Calendar, Clock, ChevronRight, Pencil } from 'lucide-react';
+import { useState, useEffect, useMemo } from 'react';
+import { Calendar, Clock, ChevronRight, Pencil, ArrowLeft, Dumbbell } from 'lucide-react';
 import { getSessions, getWorkoutById, getSetsBySession, getExerciseById, updateSet, deleteSet } from '../db/database';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -7,6 +7,7 @@ import EditSetModal from './EditSetModal';
 
 export default function History() {
     const [sessions, setSessions] = useState([]);
+    const [filter, setFilter] = useState('all');
     const [selectedSession, setSelectedSession] = useState(null);
     const [sessionDetails, setSessionDetails] = useState(null);
     const [editingSet, setEditingSet] = useState(null);
@@ -20,8 +21,9 @@ export default function History() {
 
         const enriched = await Promise.all(
             sessionList.map(async session => {
-                const workout = await getWorkoutById(session.workoutId);
-                return { ...session, workoutName: workout?.name ?? 'Rutina eliminada' };
+                const [workout, sets] = await Promise.all([getWorkoutById(session.workoutId), getSetsBySession(session.id)]);
+                const volume = sets.reduce((sum, s) => sum + (Number(s.weight) || 0) * (Number(s.reps) || 0), 0);
+                return { ...session, workoutName: workout?.name ?? 'Rutina eliminada', setCount: sets.length, volume: Math.round(volume) };
             })
         );
 
@@ -58,6 +60,7 @@ export default function History() {
         setEditingSet(null);
         if (selectedSession) {
             await loadSessionDetails(selectedSession);
+            await loadSessions();
         }
     }
 
@@ -68,101 +71,74 @@ export default function History() {
         setEditingSet(null);
         if (selectedSession) {
             await loadSessionDetails(selectedSession);
+            await loadSessions();
         }
     }
 
+    const workoutNames = useMemo(() => [...new Set(sessions.map(s => s.workoutName))], [sessions]);
+    const visibleSessions = filter === 'all' ? sessions : sessions.filter(s => s.workoutName === filter);
+
     if (selectedSession && sessionDetails) {
         return (
-            <div className="container animate-fadeIn" style={{ paddingTop: 'var(--spacing-xl)', paddingBottom: 'var(--spacing-xl)' }}>
+            <div className="container page animate-fadeIn">
                 <button
+                    type="button"
                     onClick={() => {
                         setSelectedSession(null);
                         setSessionDetails(null);
                     }}
-                    className="btn btn-secondary"
-                    style={{ marginBottom: 'var(--spacing-lg)' }}
+                    className="btn btn-secondary btn-sm mb-lg"
                 >
-                    ← Volver
+                    <ArrowLeft size={16} aria-hidden="true" />
+                    Volver
                 </button>
 
-                <div className="card" style={{ marginBottom: 'var(--spacing-xl)' }}>
-                    <h2 style={{ marginBottom: 'var(--spacing-sm)' }}>{selectedSession.workoutName}</h2>
-                    <div style={{ display: 'flex', gap: 'var(--spacing-md)', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-                        <span>
-                            <Calendar size={16} style={{ display: 'inline', marginRight: '4px' }} />
+                <section className="card mb-lg">
+                    <h2>{selectedSession.workoutName}</h2>
+                    <div className="row meta">
+                        <span className="row">
+                            <Calendar size={16} aria-hidden="true" />
                             {format(new Date(selectedSession.date), "d 'de' MMMM 'de' yyyy", { locale: es })}
                         </span>
                         {selectedSession.duration > 0 && (
-                            <span>
-                                <Clock size={16} style={{ display: 'inline', marginRight: '4px' }} />
+                            <span className="row">
+                                <Clock size={16} aria-hidden="true" />
                                 {selectedSession.duration} min
                             </span>
                         )}
                     </div>
-                </div>
+                </section>
 
-                <h3 style={{ marginBottom: 'var(--spacing-lg)' }}>Ejercicios realizados</h3>
+                <h3>Ejercicios realizados</h3>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+                <div className="stack">
                     {sessionDetails.map(({ exercise, sets }) => (
-                        <div key={exercise.id} className="card">
-                            <h4 style={{ marginBottom: 'var(--spacing-md)' }}>{exercise.name}</h4>
-
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-sm)' }}>
+                        <section key={exercise.id} className="card">
+                            <h4>{exercise.name}</h4>
+                            <div className="stack-sm">
                                 {sets.map(set => (
-                                    <div
-                                        key={set.id}
-                                        style={{
-                                            display: 'flex',
-                                            justifyContent: 'space-between',
-                                            alignItems: 'center',
-                                            padding: 'var(--spacing-sm) var(--spacing-md)',
-                                            background: 'var(--bg-input)',
-                                            borderRadius: 'var(--radius-md)'
-                                        }}
-                                    >
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                            <span style={{ fontWeight: 700, color: 'var(--primary-light)', fontSize: '0.85rem' }}>
-                                                Serie {set.setNumber}
-                                            </span>
-                                            <span style={{ fontWeight: 600 }}>
-                                                {set.weight} kg × {set.reps} reps
-                                            </span>
-                                            {set.rir && (
-                                                <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem' }}>
-                                                    (RIR: {set.rir})
-                                                </span>
-                                            )}
+                                    <div key={set.id} className="list-row">
+                                        <div className="row">
+                                            <span className="set-label">Serie {set.setNumber}</span>
+                                            <span className="font-semibold">{set.weight} kg × {set.reps} reps</span>
+                                            {set.rir && <span className="meta">RIR {set.rir}</span>}
                                         </div>
                                         <button
                                             type="button"
                                             onClick={() => setEditingSet({ ...set, exerciseName: exercise.name })}
-                                            style={{
-                                                background: 'rgba(255, 255, 255, 0.08)',
-                                                border: '1px solid rgba(255, 255, 255, 0.15)',
-                                                color: '#FFFFFF',
-                                                borderRadius: '4px',
-                                                padding: '4px 8px',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '4px',
-                                                fontSize: '0.75rem',
-                                                fontWeight: 600,
-                                                cursor: 'pointer'
-                                            }}
-                                            title="Editar serie"
+                                            className="btn btn-secondary btn-sm"
+                                            aria-label={`Editar serie ${set.setNumber} de ${exercise.name}`}
                                         >
-                                            <Pencil size={12} />
-                                            <span>Editar</span>
+                                            <Pencil size={14} aria-hidden="true" />
+                                            Editar
                                         </button>
                                     </div>
                                 ))}
                             </div>
-                        </div>
+                        </section>
                     ))}
                 </div>
 
-                {/* Edit Set Modal */}
                 {editingSet && (
                     <EditSetModal
                         isOpen={true}
@@ -178,47 +154,54 @@ export default function History() {
     }
 
     return (
-        <div className="container animate-fadeIn" style={{ paddingTop: 'var(--spacing-xl)', paddingBottom: 'var(--spacing-xl)' }}>
-            <h2 style={{ marginBottom: 'var(--spacing-lg)' }}>Historial</h2>
+        <div className="container page animate-fadeIn">
+            <h2 className="page-title">Historial</h2>
 
             {sessions.length === 0 ? (
-                <div className="card" style={{ textAlign: 'center', padding: 'var(--spacing-2xl)' }}>
-                    <p style={{ color: 'var(--text-muted)' }}>
-                        Aún no has completado ninguna sesión.
-                        <br />
-                        ¡Empieza tu primer entrenamiento!
-                    </p>
+                <div className="card empty-state">
+                    <Dumbbell size={44} aria-hidden="true" />
+                    <p>Aún no has completado ninguna sesión.</p>
+                    <p className="meta">Empieza tu primer entrenamiento desde Rutinas.</p>
                 </div>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-                    {sessions.map((session, index) => (
-                        <div
-                            key={session.id}
-                            className="card card-interactive animate-slideInRight"
-                            onClick={() => loadSessionDetails(session)}
-                            style={{ animationDelay: `${index * 50}ms` }}
-                        >
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <div>
-                                    <h4 style={{ marginBottom: 'var(--spacing-xs)' }}>{session.workoutName}</h4>
-                                    <div style={{ display: 'flex', gap: 'var(--spacing-md)', color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
-                                        <span>
-                                            <Calendar size={14} style={{ display: 'inline', marginRight: '4px' }} />
-                                            {format(new Date(session.date), "d 'de' MMMM", { locale: es })}
-                                        </span>
-                                        {session.duration > 0 && (
-                                            <span>
-                                                <Clock size={14} style={{ display: 'inline', marginRight: '4px' }} />
-                                                {session.duration} min
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                                <ChevronRight size={20} style={{ color: 'var(--text-secondary)' }} />
-                            </div>
+                <>
+                    {workoutNames.length > 1 && (
+                        <div className="chips mb-md" role="group" aria-label="Filtrar por rutina">
+                            <button type="button" className="chip" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Todas</button>
+                            {workoutNames.map(name => (
+                                <button key={name} type="button" className="chip" aria-pressed={filter === name} onClick={() => setFilter(name)}>
+                                    {name}
+                                </button>
+                            ))}
                         </div>
-                    ))}
-                </div>
+                    )}
+
+                    <div className="stack">
+                        {visibleSessions.map((session, index) => (
+                            <button
+                                key={session.id}
+                                type="button"
+                                className="card card-interactive history-card animate-slideInRight"
+                                onClick={() => loadSessionDetails(session)}
+                                style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
+                            >
+                                <span className="history-card-main">
+                                    <span className="history-card-title">{session.workoutName}</span>
+                                    <span className="row meta">
+                                        <Calendar size={14} aria-hidden="true" />
+                                        {format(new Date(session.date), "d 'de' MMMM", { locale: es })}
+                                    </span>
+                                    <span className="row meta">
+                                        {session.duration > 0 && (<><Clock size={14} aria-hidden="true" />{session.duration} min</>)}
+                                        {session.setCount > 0 && <span>{session.setCount} series</span>}
+                                        {session.volume > 0 && <span>{session.volume} kg de volumen</span>}
+                                    </span>
+                                </span>
+                                <ChevronRight size={20} aria-hidden="true" className="muted" />
+                            </button>
+                        ))}
+                    </div>
+                </>
             )}
         </div>
     );

@@ -86,7 +86,7 @@ export default function EmomTimer({ onBack }) {
 
     if (isConfiguring) {
         return (
-            <div className="animate-fadeIn" style={{ minHeight: '100vh', background: '#000000' }}>
+            <div className="animate-fadeIn" style={{ minHeight: '100vh', background: 'var(--color-black)' }}>
                 <div style={{
                     background: 'var(--gradient-primary)',
                     padding: 'var(--spacing-md)',
@@ -94,11 +94,11 @@ export default function EmomTimer({ onBack }) {
                 }}>
                     <div className="container">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)' }}>
-                            <button onClick={onBack} className="btn-icon" style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}>
+                            <button onClick={onBack} className="btn-icon" style={{ background: 'var(--w-20)', color: 'white' }}>
                                 <ArrowLeft size={24} />
                             </button>
                             <h3 style={{ color: 'white', margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
-                                EMOM - Configuración
+                                Configuración de EMOM
                             </h3>
                         </div>
                     </div>
@@ -150,7 +150,7 @@ export default function EmomTimer({ onBack }) {
     const timeRemaining = 60 - secondsInMinute;
 
     return (
-        <div className="animate-fadeIn" style={{ minHeight: '100vh', background: '#000000', display: 'flex', flexDirection: 'column' }}>
+        <div className="animate-fadeIn" style={{ minHeight: '100vh', background: 'var(--color-black)', display: 'flex', flexDirection: 'column' }}>
             <div style={{
                 background: 'var(--gradient-primary)',
                 padding: 'var(--spacing-md)',
@@ -158,7 +158,7 @@ export default function EmomTimer({ onBack }) {
             }}>
                 <div className="container">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)' }}>
-                        <button onClick={onBack} className="btn-icon" style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}>
+                        <button onClick={onBack} className="btn-icon" style={{ background: 'var(--w-20)', color: 'white' }}>
                             <ArrowLeft size={24} />
                         </button>
                         <h3 style={{ color: 'white', margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>

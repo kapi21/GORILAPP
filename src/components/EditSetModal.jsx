@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Save, Trash2, Plus, Minus } from 'lucide-react';
+import { useFeedback } from './Feedback';
 
 export default function EditSetModal({
     isOpen = true,
@@ -9,6 +10,7 @@ export default function EditSetModal({
     onDelete,
     onClose
 }) {
+    const { toast, confirm } = useFeedback();
     const [weight, setWeight] = useState('');
     const [reps, setReps] = useState('');
     const [rir, setRir] = useState('');
@@ -38,7 +40,7 @@ export default function EditSetModal({
     function handleSubmit(e) {
         e.preventDefault();
         if (!weight || !reps) {
-            alert('Introduce peso y repeticiones válidos');
+            toast('Introduce peso y repeticiones válidos', 'error');
             return;
         }
 
@@ -50,10 +52,14 @@ export default function EditSetModal({
         });
     }
 
-    function handleDelete() {
-        if (window.confirm(`¿Eliminar la Serie ${set.setNumber}?`)) {
-            onDelete(set.id || set.setNumber);
-        }
+    async function handleDelete() {
+        const ok = await confirm({
+            title: `¿Eliminar la serie ${set.setNumber}?`,
+            message: 'Se quitará del registro de esta sesión.',
+            confirmLabel: 'Eliminar',
+            danger: true
+        });
+        if (ok) onDelete(set.id || set.setNumber);
     }
 
     return (
@@ -66,7 +72,7 @@ export default function EditSetModal({
                 alignItems: 'center',
                 justifyContent: 'center',
                 padding: '12px',
-                background: 'rgba(0, 0, 0, 0.82)',
+                background: 'var(--k-82)',
                 backdropFilter: 'blur(4px)'
             }}
         >
@@ -80,7 +86,7 @@ export default function EditSetModal({
                     borderRadius: 'var(--radius-lg)',
                     overflow: 'hidden',
                     background: 'var(--bg-card)',
-                    boxShadow: '0 12px 36px rgba(0, 0, 0, 0.7)'
+                    boxShadow: '0 12px 36px var(--k-70)'
                 }}
             >
                 {/* Header */}
@@ -89,7 +95,7 @@ export default function EditSetModal({
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    background: 'linear-gradient(135deg, rgba(211, 47, 47, 0.3) 0%, rgba(26, 26, 26, 0.95) 100%)',
+                    background: 'linear-gradient(135deg, var(--red-30) 0%, var(--paper-95) 100%)',
                     borderBottom: '1px solid var(--border)'
                 }}>
                     <div style={{ minWidth: 0, flex: 1, paddingRight: '8px' }}>
@@ -124,7 +130,7 @@ export default function EditSetModal({
                     <button
                         onClick={onClose}
                         className="btn-icon"
-                        style={{ width: '28px', height: '28px', background: 'rgba(255, 255, 255, 0.08)', color: 'white' }}
+                        style={{ width: '28px', height: '28px', background: 'var(--w-08)', color: 'white' }}
                     >
                         <X size={16} />
                     </button>
@@ -161,7 +167,7 @@ export default function EditSetModal({
                                         background: 'transparent',
                                         border: 'none',
                                         borderBottom: '2px solid var(--primary)',
-                                        color: '#FFFFFF',
+                                        color: 'var(--color-white)',
                                         outline: 'none'
                                     }}
                                     required
@@ -179,8 +185,8 @@ export default function EditSetModal({
                                             padding: '4px 0',
                                             borderRadius: '3px',
                                             border: '1px solid var(--border)',
-                                            background: val > 0 ? 'rgba(211, 47, 47, 0.25)' : 'rgba(255, 255, 255, 0.06)',
-                                            color: val > 0 ? '#ff8a80' : 'var(--text-secondary)',
+                                            background: val > 0 ? 'var(--red-25)' : 'var(--w-06)',
+                                            color: val > 0 ? 'var(--color-accent-soft)' : 'var(--text-secondary)',
                                             fontWeight: 700,
                                             fontSize: '0.68rem',
                                             cursor: 'pointer'
@@ -212,7 +218,7 @@ export default function EditSetModal({
                                         height: '28px',
                                         borderRadius: '4px',
                                         border: '1px solid var(--border)',
-                                        background: 'rgba(255, 255, 255, 0.06)',
+                                        background: 'var(--w-06)',
                                         color: 'var(--text-secondary)',
                                         cursor: 'pointer',
                                         display: 'flex',
@@ -236,7 +242,7 @@ export default function EditSetModal({
                                         background: 'transparent',
                                         border: 'none',
                                         borderBottom: '2px solid var(--primary)',
-                                        color: '#FFFFFF',
+                                        color: 'var(--color-white)',
                                         outline: 'none'
                                     }}
                                     required
@@ -249,8 +255,8 @@ export default function EditSetModal({
                                         height: '28px',
                                         borderRadius: '4px',
                                         border: '1px solid var(--border)',
-                                        background: 'rgba(211, 47, 47, 0.25)',
-                                        color: '#ff8a80',
+                                        background: 'var(--red-25)',
+                                        color: 'var(--color-accent-soft)',
                                         cursor: 'pointer',
                                         display: 'flex',
                                         alignItems: 'center',
@@ -285,7 +291,7 @@ export default function EditSetModal({
                                             borderRadius: '3px',
                                             border: isSelected ? '1px solid var(--primary)' : '1px solid var(--border)',
                                             background: isSelected ? 'var(--gradient-primary)' : 'var(--bg-input)',
-                                            color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
+                                            color: isSelected ? 'var(--color-white)' : 'var(--text-secondary)',
                                             fontWeight: 800,
                                             fontSize: '0.72rem',
                                             cursor: 'pointer'
@@ -325,9 +331,9 @@ export default function EditSetModal({
                                 style={{
                                     width: '36px',
                                     height: '36px',
-                                    background: 'rgba(244, 67, 54, 0.15)',
-                                    color: '#ff5252',
-                                    border: '1px solid rgba(244, 67, 54, 0.3)',
+                                    background: 'var(--red2-15)',
+                                    color: 'var(--live-red)',
+                                    border: '1px solid var(--red2-30)',
                                     borderRadius: 'var(--radius-sm)'
                                 }}
                                 title="Eliminar serie"

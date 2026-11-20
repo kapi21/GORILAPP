@@ -1,215 +1,157 @@
-import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { TrendingUp } from 'lucide-react';
-import { getWorkouts, getExercisesByWorkout, getProgressData } from '../db/database';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { TrendingUp, Trophy } from 'lucide-react';
+import { getWorkouts, getExercisesByWorkout, getExerciseSets } from '../db/database';
+import { summarizeSessions, computeStats, sessionsInRange } from '../utils/analytics';
+
+// Recharts pesa mucho: solo se descarga al abrir Progreso
+const ProgressChart = lazy(() => import('./ProgressChart'));
+
+const RANGES = [
+    { id: 30, label: '30 días' },
+    { id: 90, label: '90 días' },
+    { id: 180, label: '6 meses' },
+    { id: 0, label: 'Todo' }
+];
+
+const METRIC_OPTIONS = [
+    { id: 'e1rm', label: '1RM estimado' },
+    { id: 'topWeight', label: 'Peso máximo' },
+    { id: 'volume', label: 'Volumen' }
+];
 
 export default function ProgressCharts() {
-    const [workouts, setWorkouts] = useState([]);
-    const [selectedWorkout, setSelectedWorkout] = useState(null);
     const [exercises, setExercises] = useState([]);
     const [selectedExercise, setSelectedExercise] = useState(null);
-    const [progressData, setProgressData] = useState([]);
-    const [stats, setStats] = useState(null);
+    const [allSessions, setAllSessions] = useState([]);
+    const [range, setRange] = useState(90);
+    const [metric, setMetric] = useState('e1rm');
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        loadWorkouts();
+        let cancelled = false;
+        async function loadExercises() {
+            const workouts = await getWorkouts();
+            const lists = await Promise.all(workouts.map(async w => {
+                const items = await getExercisesByWorkout(w.id);
+                return items.map(ex => ({ ...ex, workoutName: w.name }));
+            }));
+            if (cancelled) return;
+            const flat = lists.flat();
+            setExercises(flat);
+            if (flat.length > 0) setSelectedExercise(flat[0].id);
+            else setLoading(false);
+        }
+        loadExercises();
+        return () => { cancelled = true; };
     }, []);
 
     useEffect(() => {
-        if (selectedWorkout) {
-            loadExercises(selectedWorkout);
+        if (selectedExercise == null) return;
+        let cancelled = false;
+        async function loadProgress() {
+            setLoading(true);
+            const sets = await getExerciseSets(selectedExercise);
+            if (cancelled) return;
+            setAllSessions(summarizeSessions(sets));
+            setLoading(false);
         }
-    }, [selectedWorkout]);
-
-    useEffect(() => {
-        if (selectedExercise) {
-            loadProgress(selectedExercise);
-        }
+        loadProgress();
+        return () => { cancelled = true; };
     }, [selectedExercise]);
 
-    async function loadWorkouts() {
-        const workoutList = await getWorkouts();
-        setWorkouts(workoutList);
-        if (workoutList.length > 0) {
-            setSelectedWorkout(workoutList[0].id);
-        }
-    }
-
-    async function loadExercises(workoutId) {
-        const exerciseList = await getExercisesByWorkout(workoutId);
-        setExercises(exerciseList);
-        if (exerciseList.length > 0) {
-            setSelectedExercise(exerciseList[0].id);
-        }
-    }
-
-    async function loadProgress(exerciseId) {
-        const data = await getProgressData(exerciseId, 90);
-        setProgressData(data);
-
-        if (data.length > 0) {
-            const weights = data.map(d => d.weight);
-            const maxWeight = Math.max(...weights);
-            const avgWeight = weights.reduce((a, b) => a + b, 0) / weights.length;
-            const trend = data.length > 1 ?
-                ((data[data.length - 1].weight - data[0].weight) / data[0].weight * 100).toFixed(1) : 0;
-
-            setStats({
-                pr: maxWeight,
-                average: avgWeight.toFixed(1),
-                trend: parseFloat(trend),
-                sessions: data.length
-            });
-        } else {
-            setStats(null);
-        }
-    }
-
-    const selectedExerciseName = exercises.find(e => e.id === selectedExercise)?.name || '';
+    const sessions = useMemo(() => sessionsInRange(allSessions, range), [allSessions, range]);
+    const stats = useMemo(() => computeStats(sessions), [sessions]);
+    const lastRecord = useMemo(() => [...sessions].reverse().find(s => s.isWeightPR || s.isE1rmPR), [sessions]);
+    const selectedName = exercises.find(e => e.id === selectedExercise)?.name || '';
 
     return (
-        <div className="container animate-fadeIn" style={{ paddingTop: 'var(--spacing-xl)', paddingBottom: 'var(--spacing-xl)' }}>
-            <h2 style={{ marginBottom: 'var(--spacing-lg)' }}>Progreso</h2>
+        <div className="container page animate-fadeIn">
+            <h2 className="page-title">Progreso</h2>
 
-            {/* Workout Selector */}
-            <div style={{ marginBottom: 'var(--spacing-lg)' }}>
-                <label style={{ display: 'block', marginBottom: 'var(--spacing-sm)', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                    Rutina
-                </label>
+            <div className="form-group">
+                <label htmlFor="exercise-select">Ejercicio</label>
                 <select
+                    id="exercise-select"
                     className="input"
-                    value={selectedWorkout || ''}
-                    onChange={(e) => setSelectedWorkout(parseInt(e.target.value))}
-                >
-                    {workouts.map(workout => (
-                        <option key={workout.id} value={workout.id}>
-                            {workout.name}
-                        </option>
-                    ))}
-                </select>
-            </div>
-
-            {/* Exercise Selector */}
-            <div style={{ marginBottom: 'var(--spacing-xl)' }}>
-                <label style={{ display: 'block', marginBottom: 'var(--spacing-sm)', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                    Ejercicio
-                </label>
-                <select
-                    className="input"
-                    value={selectedExercise || ''}
-                    onChange={(e) => setSelectedExercise(parseInt(e.target.value))}
+                    value={selectedExercise ?? ''}
+                    onChange={(e) => setSelectedExercise(parseInt(e.target.value, 10))}
                 >
                     {exercises.map(exercise => (
                         <option key={exercise.id} value={exercise.id}>
-                            {exercise.name}
+                            {exercise.name} ({exercise.workoutName})
                         </option>
                     ))}
                 </select>
             </div>
 
-            {/* Stats Cards */}
+            <div className="chips" role="group" aria-label="Periodo">
+                {RANGES.map(r => (
+                    <button key={r.id} type="button" className="chip" aria-pressed={range === r.id} onClick={() => setRange(r.id)}>
+                        {r.label}
+                    </button>
+                ))}
+            </div>
+
             {stats && (
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-                    gap: 'var(--spacing-md)',
-                    marginBottom: 'var(--spacing-xl)'
-                }}>
-                    <div className="card" style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 'var(--spacing-xs)' }}>
-                            RÉCORD
-                        </div>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--primary)' }}>
-                            {stats.pr} kg
-                        </div>
+                <div className="stats section-gap">
+                    <div className="stat">
+                        <div className="stat-label">Mejor peso</div>
+                        <div className="stat-value">{stats.bestWeight}<span className="stat-unit">kg</span></div>
                     </div>
-
-                    <div className="card" style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 'var(--spacing-xs)' }}>
-                            PROMEDIO
-                        </div>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>
-                            {stats.average} kg
-                        </div>
+                    <div className="stat">
+                        <div className="stat-label">1RM estimado</div>
+                        <div className="stat-value stat-accent">{stats.bestE1rm}<span className="stat-unit">kg</span></div>
                     </div>
-
-                    <div className="card" style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 'var(--spacing-xs)' }}>
-                            TENDENCIA
-                        </div>
-                        <div style={{
-                            fontSize: '1.5rem',
-                            fontWeight: 700,
-                            color: stats.trend >= 0 ? 'var(--success)' : 'var(--error)'
-                        }}>
-                            {stats.trend > 0 ? '+' : ''}{stats.trend}%
-                        </div>
+                    <div className="stat">
+                        <div className="stat-label">Volumen medio</div>
+                        <div className="stat-value">{stats.avgVolume}<span className="stat-unit">kg</span></div>
                     </div>
-
-                    <div className="card" style={{ textAlign: 'center' }}>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: 'var(--spacing-xs)' }}>
-                            SESIONES
-                        </div>
-                        <div style={{ fontSize: '1.5rem', fontWeight: 700 }}>
-                            {stats.sessions}
-                        </div>
+                    <div className="stat">
+                        <div className="stat-label">Tendencia 1RM</div>
+                        {stats.trend === null ? (
+                            <div className="stat-value muted" title="Hace falta más de una sesión en el periodo">–</div>
+                        ) : (
+                            <div className={`stat-value ${stats.trend >= 0 ? 'stat-up' : 'stat-down'}`}>
+                                {stats.trend > 0 ? '+' : ''}{stats.trend}<span className="stat-unit">%</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
 
-            {/* Chart */}
-            {progressData.length > 0 ? (
-                <div className="card">
-                    <h4 style={{ marginBottom: 'var(--spacing-lg)' }}>
-                        Evolución de peso - {selectedExerciseName}
-                    </h4>
-
-                    <ResponsiveContainer width="100%" height={300}>
-                        <LineChart data={progressData}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                            <XAxis
-                                dataKey="date"
-                                stroke="var(--text-muted)"
-                                style={{ fontSize: '0.75rem' }}
-                            />
-                            <YAxis
-                                stroke="var(--text-muted)"
-                                style={{ fontSize: '0.75rem' }}
-                                label={{ value: 'kg', angle: -90, position: 'insideLeft', fill: 'var(--text-muted)' }}
-                            />
-                            <Tooltip
-                                contentStyle={{
-                                    background: 'var(--bg-card)',
-                                    border: '1px solid var(--border)',
-                                    borderRadius: 'var(--radius-md)',
-                                    color: 'var(--text-primary)'
-                                }}
-                            />
-                            <Line
-                                type="monotone"
-                                dataKey="weight"
-                                stroke="url(#lineGradient)"
-                                strokeWidth={3}
-                                dot={{ fill: 'var(--primary)', r: 5 }}
-                                activeDot={{ r: 7 }}
-                            />
-                            <defs>
-                                <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
-                                    <stop offset="0%" stopColor="var(--primary)" />
-                                    <stop offset="100%" stopColor="var(--secondary)" />
-                                </linearGradient>
-                            </defs>
-                        </LineChart>
-                    </ResponsiveContainer>
+            {stats && lastRecord && (
+                <div className="record-banner section-gap">
+                    <Trophy size={20} aria-hidden="true" />
+                    <span>
+                        <strong>{stats.records} {stats.records === 1 ? 'récord' : 'récords'}</strong> en este periodo. El último, {lastRecord.topWeight} kg con 1RM estimado de {lastRecord.e1rm} kg.
+                    </span>
                 </div>
-            ) : (
-                <div className="card" style={{ textAlign: 'center', padding: 'var(--spacing-2xl)' }}>
-                    <TrendingUp size={48} color="var(--text-muted)" style={{ margin: '0 auto var(--spacing-md)' }} />
-                    <p style={{ color: 'var(--text-muted)' }}>
-                        No hay datos de progreso para este ejercicio.
-                        <br />
-                        ¡Completa algunas sesiones para ver tu evolución!
+            )}
+
+            {sessions.length > 0 ? (
+                <section className="card section-gap" aria-labelledby="chart-title">
+                    <h4 id="chart-title">{selectedName}</h4>
+                    <div className="chips" role="group" aria-label="Métrica">
+                        {METRIC_OPTIONS.map(m => (
+                            <button key={m.id} type="button" className="chip" aria-pressed={metric === m.id} onClick={() => setMetric(m.id)}>
+                                {m.label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="mt-md">
+                        <Suspense fallback={<div className="chart-box row justify-center"><div className="spinner" /></div>}>
+                            <ProgressChart data={sessions} metric={metric} />
+                        </Suspense>
+                    </div>
+                    <p className="meta mt-md" style={{ marginBottom: 0 }}>
+                        El 1RM se estima con la media de Epley y Brzycki. Los puntos rojos marcan récords personales.
                     </p>
+                </section>
+            ) : (
+                <div className="card section-gap empty-state">
+                    <TrendingUp size={44} aria-hidden="true" />
+                    <p>{loading ? 'Cargando datos…' : 'No hay series de este ejercicio en el periodo elegido.'}</p>
+                    {!loading && <p className="meta">Completa sesiones para ver tu evolución.</p>}
                 </div>
             )}
         </div>

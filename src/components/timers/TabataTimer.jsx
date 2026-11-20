@@ -95,7 +95,7 @@ export default function TabataTimer({ onBack }) {
 
     if (isConfiguring) {
         return (
-            <div className="animate-fadeIn" style={{ minHeight: '100vh', background: '#000000' }}>
+            <div className="animate-fadeIn" style={{ minHeight: '100vh', background: 'var(--color-black)' }}>
                 <div style={{
                     background: 'var(--gradient-primary)',
                     padding: 'var(--spacing-md)',
@@ -103,11 +103,11 @@ export default function TabataTimer({ onBack }) {
                 }}>
                     <div className="container">
                         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)' }}>
-                            <button onClick={onBack} className="btn-icon" style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}>
+                            <button onClick={onBack} className="btn-icon" style={{ background: 'var(--w-20)', color: 'white' }}>
                                 <ArrowLeft size={24} />
                             </button>
                             <h3 style={{ color: 'white', margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>
-                                TABATA - Configuración
+                                Configuración de TABATA
                             </h3>
                         </div>
                     </div>
@@ -198,20 +198,20 @@ export default function TabataTimer({ onBack }) {
     return (
         <div className="animate-fadeIn" style={{
             minHeight: '100vh',
-            background: isWork ? '#001a00' : '#1a0000',
+            background: isWork ? 'var(--ok-bg)' : 'var(--red-deep)',
             display: 'flex',
             flexDirection: 'column',
             transition: 'background 0.5s ease'
         }}>
             <div style={{
-                background: isWork ? 'linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%)' : 'linear-gradient(135deg, #FF9800 0%, #E65100 100%)',
+                background: isWork ? 'linear-gradient(135deg, var(--color-success) 0%, var(--ok-deep) 100%)' : 'linear-gradient(135deg, var(--color-warning) 0%, var(--warn-deep) 100%)',
                 padding: 'var(--spacing-md)',
                 boxShadow: 'var(--shadow-md)',
                 transition: 'background 0.5s ease'
             }}>
                 <div className="container">
                     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-md)' }}>
-                        <button onClick={onBack} className="btn-icon" style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}>
+                        <button onClick={onBack} className="btn-icon" style={{ background: 'var(--w-20)', color: 'white' }}>
                             <ArrowLeft size={24} />
                         </button>
                         <h3 style={{ color: 'white', margin: 0, fontSize: '1.25rem', fontWeight: 800 }}>

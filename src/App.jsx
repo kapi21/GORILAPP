@@ -132,7 +132,7 @@ function App() {
         gap: 'var(--spacing-lg)'
       }}>
         <div className="spinner"></div>
-        <p style={{ color: 'var(--text-secondary)' }}>Cargando GorilApp...</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Cargando GorilApp…</p>
       </div>
     );
   }

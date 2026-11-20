@@ -39,14 +39,14 @@ export default function LEDDigitalDisplay({ time, size = 'md', label = '' }) {
 
     return (
         <div style={{
-            background: '#0a0a0a',
+            background: 'var(--color-paper)',
             borderRadius: 'var(--radius-lg)',
             padding: config.padding,
-            border: '3px solid #1a1a1a',
+            border: '3px solid var(--color-paper-2)',
             boxShadow: `
-                inset 0 4px 12px rgba(0, 0, 0, 0.9),
-                0 0 30px rgba(211, 47, 47, 0.2),
-                0 0 60px rgba(211, 47, 47, 0.1)
+                inset 0 4px 12px var(--k-90),
+                0 0 30px var(--red-20),
+                0 0 60px var(--red-10)
             `,
             display: 'flex',
             flexDirection: 'column',
@@ -56,13 +56,13 @@ export default function LEDDigitalDisplay({ time, size = 'md', label = '' }) {
         }}>
             {label && (
                 <div style={{
-                    color: '#666',
+                    color: 'var(--color-muted)',
                     fontSize: '0.75rem',
                     fontWeight: 700,
                     marginBottom: 'var(--spacing-sm)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.15em',
-                    fontFamily: 'Montserrat, sans-serif'
+                    fontFamily: 'var(--font-body)'
                 }}>
                     {label}
                 </div>
@@ -72,7 +72,7 @@ export default function LEDDigitalDisplay({ time, size = 'md', label = '' }) {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
-                fontFamily: "'Orbitron', 'Courier New', monospace",
+                fontFamily: 'var(--font-led)',
                 fontWeight: 700
             }}>
                 {characters.map((char, index) => {
@@ -93,24 +93,24 @@ export default function LEDDigitalDisplay({ time, size = 'md', label = '' }) {
                                     width: '12px',
                                     height: '12px',
                                     borderRadius: '50%',
-                                    background: '#FF1a1a',
+                                    background: 'var(--live-red)',
                                     boxShadow: `
-                                        0 0 10px rgba(255, 26, 26, 0.8),
-                                        0 0 20px rgba(255, 26, 26, 0.6),
-                                        0 0 30px rgba(255, 26, 26, 0.4),
-                                        inset 0 0 5px rgba(255, 100, 100, 0.5)
+                                        0 0 10px var(--live-80),
+                                        0 0 20px var(--live-60),
+                                        0 0 30px var(--live-40),
+                                        inset 0 0 5px var(--livesoft-50)
                                     `
                                 }} />
                                 <div style={{
                                     width: '12px',
                                     height: '12px',
                                     borderRadius: '50%',
-                                    background: '#FF1a1a',
+                                    background: 'var(--live-red)',
                                     boxShadow: `
-                                        0 0 10px rgba(255, 26, 26, 0.8),
-                                        0 0 20px rgba(255, 26, 26, 0.6),
-                                        0 0 30px rgba(255, 26, 26, 0.4),
-                                        inset 0 0 5px rgba(255, 100, 100, 0.5)
+                                        0 0 10px var(--live-80),
+                                        0 0 20px var(--live-60),
+                                        0 0 30px var(--live-40),
+                                        inset 0 0 5px var(--livesoft-50)
                                     `
                                 }} />
                             </div>
@@ -123,23 +123,23 @@ export default function LEDDigitalDisplay({ time, size = 'md', label = '' }) {
                             style={{
                                 width: config.digitWidth,
                                 height: config.digitHeight,
-                                background: '#0d0d0d',
-                                border: '2px solid #1a1a1a',
+                                background: 'var(--color-paper)',
+                                border: '2px solid var(--color-paper-2)',
                                 borderRadius: '6px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 fontSize: config.fontSize,
-                                color: '#FF1a1a',
+                                color: 'var(--live-red)',
                                 fontWeight: 900,
                                 textShadow: `
-                                    0 0 5px rgba(255, 26, 26, 1),
-                                    0 0 10px rgba(255, 26, 26, 0.8),
-                                    0 0 20px rgba(255, 26, 26, 0.6),
-                                    0 0 30px rgba(255, 26, 26, 0.4),
-                                    0 0 40px rgba(255, 26, 26, 0.2)
+                                    0 0 5px var(--live-100),
+                                    0 0 10px var(--live-80),
+                                    0 0 20px var(--live-60),
+                                    0 0 30px var(--live-40),
+                                    0 0 40px var(--live-20)
                                 `,
-                                boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.8)',
+                                boxShadow: 'inset 0 2px 8px var(--k-80)',
                                 position: 'relative',
                                 overflow: 'hidden'
                             }}
@@ -148,7 +148,7 @@ export default function LEDDigitalDisplay({ time, size = 'md', label = '' }) {
                             <div style={{
                                 position: 'absolute',
                                 inset: 0,
-                                background: 'linear-gradient(transparent 50%, rgba(0, 0, 0, 0.1) 50%)',
+                                background: 'linear-gradient(transparent 50%, var(--k-10) 50%)',
                                 backgroundSize: '100% 4px',
                                 pointerEvents: 'none'
                             }} />

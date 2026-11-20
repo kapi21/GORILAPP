@@ -464,3 +464,8 @@ export async function syncRutinaSeptiembre() {
   return { success: true, message: 'Rutina Septiembre actualizada con éxito (4 sesiones, 30 ejercicios)' };
 }
 
+
+// Todas las series de un ejercicio (sin límite de fecha) para el análisis de progreso
+export async function getExerciseSets(exerciseId) {
+  return db.sets.where('exerciseId').equals(exerciseId).toArray();
+}

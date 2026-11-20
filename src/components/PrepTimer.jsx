@@ -67,7 +67,7 @@ export default function PrepTimer({ setNumber, totalSets, onComplete, onSkip }) 
             left: 0,
             right: 0,
             bottom: 0,
-            background: 'rgba(0, 0, 0, 0.95)',
+            background: 'var(--k-95)',
             zIndex: 1000,
             display: 'flex',
             alignItems: 'center',
@@ -98,7 +98,7 @@ export default function PrepTimer({ setNumber, totalSets, onComplete, onSkip }) 
             {/* Circular Timer */}
             <div style={{ position: 'relative', width: '200px', height: '200px' }}>
                 {/* Background Circle */}
-                <svg width="200" height="200" style={{ transform: 'rotate(-90deg)' }}>
+                <svg aria-hidden="true" width="200" height="200" style={{ transform: 'rotate(-90deg)' }}>
                     <circle
                         cx="100"
                         cy="100"

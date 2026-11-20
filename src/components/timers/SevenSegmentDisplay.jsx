@@ -33,9 +33,9 @@ function SevenSegmentDigit({ digit, size = 'md' }) {
 
     const segmentStyle = (isActive) => ({
         position: 'absolute',
-        background: isActive ? '#FF1a1a' : '#1a0000',
+        background: isActive ? 'var(--live-red)' : 'var(--red-deep)',
         boxShadow: isActive
-            ? `0 0 ${thickness}px rgba(255, 26, 26, 0.8), 0 0 ${thickness * 2}px rgba(255, 26, 26, 0.4), inset 0 0 ${thickness / 2}px rgba(255, 100, 100, 0.3)`
+            ? `0 0 ${thickness}px var(--live-80), 0 0 ${thickness * 2}px var(--live-40), inset 0 0 ${thickness / 2}px var(--livesoft-30)`
             : 'none',
         transition: 'all 0.1s ease'
     });
@@ -132,13 +132,13 @@ export default function SevenSegmentDisplay({ time, size = 'md', label = '' }) {
 
     return (
         <div style={{
-            background: '#0a0a0a',
+            background: 'var(--color-paper)',
             borderRadius: '12px',
             padding: orientation === 'landscape' ? '24px' : '16px',
-            border: '3px solid #1a1a1a',
+            border: '3px solid var(--color-paper-2)',
             boxShadow: `
-                inset 0 4px 12px rgba(0, 0, 0, 0.9),
-                0 0 20px rgba(211, 47, 47, 0.15)
+                inset 0 4px 12px var(--k-90),
+                0 0 20px var(--red-15)
             `,
             display: 'flex',
             flexDirection: 'column',
@@ -149,13 +149,13 @@ export default function SevenSegmentDisplay({ time, size = 'md', label = '' }) {
         }}>
             {label && (
                 <div style={{
-                    color: '#666',
+                    color: 'var(--color-muted)',
                     fontSize: '0.65rem',
                     fontWeight: 700,
                     marginBottom: '12px',
                     textTransform: 'uppercase',
                     letterSpacing: '0.15em',
-                    fontFamily: 'Montserrat, sans-serif'
+                    fontFamily: 'var(--font-body)'
                 }}>
                     {label}
                 </div>
@@ -184,22 +184,22 @@ export default function SevenSegmentDisplay({ time, size = 'md', label = '' }) {
                                     width: displaySize === 'lg' ? '10px' : displaySize === 'md' ? '8px' : '6px',
                                     height: displaySize === 'lg' ? '10px' : displaySize === 'md' ? '8px' : '6px',
                                     borderRadius: '50%',
-                                    background: '#FF1a1a',
+                                    background: 'var(--live-red)',
                                     boxShadow: `
-                                        0 0 8px rgba(255, 26, 26, 0.8),
-                                        0 0 16px rgba(255, 26, 26, 0.4),
-                                        inset 0 0 4px rgba(255, 100, 100, 0.5)
+                                        0 0 8px var(--live-80),
+                                        0 0 16px var(--live-40),
+                                        inset 0 0 4px var(--livesoft-50)
                                     `
                                 }} />
                                 <div style={{
                                     width: displaySize === 'lg' ? '10px' : displaySize === 'md' ? '8px' : '6px',
                                     height: displaySize === 'lg' ? '10px' : displaySize === 'md' ? '8px' : '6px',
                                     borderRadius: '50%',
-                                    background: '#FF1a1a',
+                                    background: 'var(--live-red)',
                                     boxShadow: `
-                                        0 0 8px rgba(255, 26, 26, 0.8),
-                                        0 0 16px rgba(255, 26, 26, 0.4),
-                                        inset 0 0 4px rgba(255, 100, 100, 0.5)
+                                        0 0 8px var(--live-80),
+                                        0 0 16px var(--live-40),
+                                        inset 0 0 4px var(--livesoft-50)
                                     `
                                 }} />
                             </div>

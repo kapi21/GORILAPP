@@ -57,7 +57,7 @@ export default function ClockTimer({ onBack }) {
             className="animate-fadeIn"
             style={{
                 minHeight: '100vh',
-                background: '#000000',
+                background: 'var(--color-black)',
                 display: 'flex',
                 flexDirection: 'column'
             }}
@@ -73,7 +73,7 @@ export default function ClockTimer({ onBack }) {
                         <button
                             onClick={onBack}
                             className="btn-icon"
-                            style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}
+                            style={{ background: 'var(--w-20)', color: 'white' }}
                         >
                             <ArrowLeft size={24} />
                         </button>

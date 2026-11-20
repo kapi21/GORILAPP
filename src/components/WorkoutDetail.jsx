@@ -17,8 +17,10 @@ import { es } from 'date-fns/locale';
 import ExerciseModal from './ExerciseModal';
 import ExerciseMedia from './ExerciseMedia';
 import EditSetModal from './EditSetModal';
+import { useFeedback } from './Feedback';
 
 export default function WorkoutDetail({ workout, onBack, onStartSession }) {
+    const { toast, confirm } = useFeedback();
     const [activeTab, setActiveTab] = useState('exercises'); // 'exercises' | 'history'
     const [exercises, setExercises] = useState([]);
     const [lastWeights, setLastWeights] = useState({});
@@ -79,7 +81,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
     };
 
     const handleDeleteClick = async (exerciseId) => {
-        if (window.confirm('¿Seguro que quieres eliminar este ejercicio?')) {
+        if (await confirm({ title: '¿Eliminar este ejercicio?', message: 'Se quitará de la sesión.', confirmLabel: 'Eliminar', danger: true })) {
             await deleteExercise(exerciseId);
             loadExercises();
         }
@@ -99,7 +101,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
             loadExercises();
         } catch (error) {
             console.error('Error saving exercise:', error);
-            alert('Error al guardar el ejercicio');
+            toast('Error al guardar el ejercicio', 'error');
         }
     };
 
@@ -125,24 +127,24 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
 
     const handleDeleteDaySession = async (sessionId, e) => {
         e.stopPropagation();
-        if (window.confirm('¿Seguro que quieres eliminar el registro de este día de entrenamiento?')) {
+        if (await confirm({ title: '¿Eliminar este entrenamiento?', message: 'Se borrará el registro de ese día y sus series.', confirmLabel: 'Eliminar', danger: true })) {
             await deleteSession(sessionId);
             await loadHistory();
         }
     };
 
     function getMuscleBadgeStyle(muscle) {
-        if (!muscle) return { background: 'rgba(255, 255, 255, 0.1)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.2)' };
+        if (!muscle) return { background: 'var(--w-10)', color: 'var(--color-white)', border: '1px solid var(--w-20)' };
         const m = muscle.toUpperCase();
-        if (m.includes('PECTORAL') || m.includes('PECHO')) return { background: 'rgba(239, 68, 68, 0.18)', color: '#fca5a5', border: '1px solid rgba(239, 68, 68, 0.4)' };
-        if (m.includes('DORSAL') || m.includes('ESPALDA')) return { background: 'rgba(59, 130, 246, 0.18)', color: '#93c5fd', border: '1px solid rgba(59, 130, 246, 0.4)' };
+        if (m.includes('PECTORAL') || m.includes('PECHO')) return { background: 'var(--grp-a-18)', color: 'var(--color-accent-soft)', border: '1px solid var(--grp-a-40)' };
+        if (m.includes('DORSAL') || m.includes('ESPALDA')) return { background: 'var(--info-18)', color: 'var(--info-soft)', border: '1px solid var(--info-40)' };
         if (m.includes('CUÁDRICEPS') || m.includes('CUADRICEPS') || m.includes('FEMORAL') || m.includes('PIERNA') || m.includes('GLÚTEO') || m.includes('GEMELOS') || m.includes('ADUCTOR')) {
-            return { background: 'rgba(245, 158, 11, 0.18)', color: '#fde68a', border: '1px solid rgba(245, 158, 11, 0.4)' };
+            return { background: 'var(--amber-18)', color: 'var(--amber-soft)', border: '1px solid var(--amber-40)' };
         }
-        if (m.includes('DEL.') || m.includes('HOMBRO')) return { background: 'rgba(168, 85, 247, 0.18)', color: '#d8b4fe', border: '1px solid rgba(168, 85, 247, 0.4)' };
-        if (m.includes('BÍCEPS') || m.includes('BICEPS') || m.includes('TRÍCEPS') || m.includes('TRICEPS')) return { background: 'rgba(16, 185, 129, 0.18)', color: '#6ee7b7', border: '1px solid rgba(16, 185, 129, 0.4)' };
-        if (m.includes('ABDOMEN') || m.includes('CORE')) return { background: 'rgba(234, 179, 8, 0.18)', color: '#fef08a', border: '1px solid rgba(234, 179, 8, 0.4)' };
-        return { background: 'rgba(255, 255, 255, 0.1)', color: '#FFFFFF', border: '1px solid rgba(255, 255, 255, 0.2)' };
+        if (m.includes('DEL.') || m.includes('HOMBRO')) return { background: 'var(--violet-18)', color: 'var(--violet-soft)', border: '1px solid var(--violet-40)' };
+        if (m.includes('BÍCEPS') || m.includes('BICEPS') || m.includes('TRÍCEPS') || m.includes('TRICEPS')) return { background: 'var(--emerald-18)', color: 'var(--emerald-soft)', border: '1px solid var(--emerald-40)' };
+        if (m.includes('ABDOMEN') || m.includes('CORE')) return { background: 'var(--gold-18)', color: 'var(--gold-soft)', border: '1px solid var(--gold-40)' };
+        return { background: 'var(--w-10)', color: 'var(--color-white)', border: '1px solid var(--w-20)' };
     }
 
     return (
@@ -158,7 +160,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                         onClick={onBack}
                         className="btn-icon"
                         style={{
-                            background: 'rgba(255, 255, 255, 0.2)',
+                            background: 'var(--w-20)',
                             color: 'white',
                             marginBottom: 'var(--spacing-md)'
                         }}
@@ -169,7 +171,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                     <h2 style={{ color: 'white', marginBottom: 'var(--spacing-xs)', fontSize: '1.4rem' }}>
                         {workout.name}
                     </h2>
-                    <p style={{ color: 'rgba(255, 255, 255, 0.9)', marginBottom: 0, fontSize: '0.85rem' }}>
+                    <p style={{ color: 'var(--w-90)', marginBottom: 0, fontSize: '0.85rem' }}>
                         {workout.day}
                     </p>
                 </div>
@@ -213,7 +215,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                             borderRadius: 'var(--radius-md)',
                             border: 'none',
                             background: activeTab === 'exercises' ? 'var(--gradient-primary)' : 'transparent',
-                            color: activeTab === 'exercises' ? '#FFFFFF' : 'var(--text-secondary)',
+                            color: activeTab === 'exercises' ? 'var(--color-white)' : 'var(--text-secondary)',
                             fontWeight: 700,
                             fontSize: '0.85rem',
                             display: 'flex',
@@ -233,7 +235,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                             borderRadius: 'var(--radius-md)',
                             border: 'none',
                             background: activeTab === 'history' ? 'var(--gradient-primary)' : 'transparent',
-                            color: activeTab === 'history' ? '#FFFFFF' : 'var(--text-secondary)',
+                            color: activeTab === 'history' ? 'var(--color-white)' : 'var(--text-secondary)',
                             fontWeight: 700,
                             fontSize: '0.85rem',
                             display: 'flex',
@@ -283,7 +285,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                                     position: 'absolute',
                                                     top: '4px',
                                                     right: '4px',
-                                                    background: 'rgba(0,0,0,0.6)',
+                                                    background: 'var(--k-60)',
                                                     color: 'white',
                                                     border: 'none',
                                                     borderRadius: '4px',
@@ -331,7 +333,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                                     <button
                                                         onClick={() => handleEditClick(exercise)}
                                                         className="btn-icon"
-                                                        style={{ width: '28px', height: '28px', background: 'rgba(255, 255, 255, 0.08)', color: 'var(--text-secondary)' }}
+                                                        style={{ width: '28px', height: '28px', background: 'var(--w-08)', color: 'var(--text-secondary)' }}
                                                         title="Editar"
                                                     >
                                                         <Pencil size={13} />
@@ -339,7 +341,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                                     <button
                                                         onClick={() => handleDeleteClick(exercise.id)}
                                                         className="btn-icon"
-                                                        style={{ width: '28px', height: '28px', background: 'rgba(244, 67, 54, 0.15)', color: '#ff4444' }}
+                                                        style={{ width: '28px', height: '28px', background: 'var(--red2-15)', color: 'var(--live-red)' }}
                                                         title="Eliminar"
                                                     >
                                                         <Trash2 size={13} />
@@ -351,13 +353,13 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                             {lastWeights[exercise.id] && (
                                                 <div style={{ marginBottom: '6px' }}>
                                                     <span style={{
-                                                        background: 'rgba(211, 47, 47, 0.25)',
+                                                        background: 'var(--red-25)',
                                                         border: '1px solid var(--primary)',
                                                         padding: '2px 6px',
                                                         borderRadius: '4px',
                                                         fontSize: '0.7rem',
                                                         fontWeight: 700,
-                                                        color: '#ff8a80'
+                                                        color: 'var(--color-accent-soft)'
                                                     }}>
                                                         Último: {lastWeights[exercise.id]} kg
                                                     </span>
@@ -387,7 +389,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                                 </div>
                                                 <div>
                                                     <div style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>RIR OBJ.</div>
-                                                    <div style={{ fontWeight: 700, color: '#fca5a5' }}>
+                                                    <div style={{ fontWeight: 700, color: 'var(--color-accent-soft)' }}>
                                                         {exercise.rir || '-'}
                                                     </div>
                                                 </div>
@@ -401,7 +403,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
 
                                             {exercise.notes && (
                                                 <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontStyle: 'italic', margin: '6px 0 0 0', lineHeight: 1.3 }}>
-                                                    💡 {exercise.notes}
+                                                    Nota: {exercise.notes}
                                                 </p>
                                             )}
                                         </div>
@@ -435,7 +437,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                             <div className="card" style={{ textAlign: 'center', padding: 'var(--spacing-2xl)', color: 'var(--text-muted)' }}>
                                 <Calendar size={40} style={{ opacity: 0.3, marginBottom: 'var(--spacing-sm)' }} />
                                 <p>Aún no has completado ningún día para esta sesión.</p>
-                                <p style={{ fontSize: '0.85rem' }}>Cada vez que pulses "Iniciar Sesión de Hoy" se guardará un nuevo registro aquí.</p>
+                                <p style={{ fontSize: '0.85rem' }}>Cada vez que pulses «Iniciar Sesión de Hoy» se guardará un nuevo registro aquí.</p>
                             </div>
                         ) : (
                             pastSessions.map((session, sIdx) => {
@@ -470,7 +472,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                                 <div style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--primary-light)', textTransform: 'uppercase' }}>
                                                     Registro Día #{pastSessions.length - sIdx}
                                                 </div>
-                                                <h4 style={{ margin: '2px 0', fontSize: '1.05rem', color: '#FFFFFF' }}>
+                                                <h4 style={{ margin: '2px 0', fontSize: '1.05rem', color: 'var(--color-white)' }}>
                                                     {format(new Date(session.date), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
                                                 </h4>
                                                 <div style={{ display: 'flex', gap: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -485,7 +487,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                                     type="button"
                                                     onClick={(e) => handleDeleteDaySession(session.id, e)}
                                                     className="btn-icon"
-                                                    style={{ width: '32px', height: '32px', background: 'rgba(244, 67, 54, 0.15)', color: '#ff4444' }}
+                                                    style={{ width: '32px', height: '32px', background: 'var(--red2-15)', color: 'var(--live-red)' }}
                                                     title="Eliminar registro de este día"
                                                 >
                                                     <Trash2 size={14} />
@@ -493,7 +495,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                                                 <button
                                                     type="button"
                                                     className="btn-icon"
-                                                    style={{ background: 'rgba(255,255,255,0.06)', color: 'white', transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
+                                                    style={{ background: 'var(--w-06)', color: 'white', transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}
                                                 >
                                                     ▼
                                                 </button>
@@ -573,7 +575,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                     style={{
                         position: 'fixed',
                         inset: 0,
-                        background: 'rgba(0, 0, 0, 0.88)',
+                        background: 'var(--k-88)',
                         zIndex: 9999,
                         display: 'flex',
                         alignItems: 'center',
@@ -613,7 +615,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                             <button
                                 onClick={() => setPreviewExercise(null)}
                                 className="btn-icon"
-                                style={{ background: 'rgba(255,255,255,0.1)', color: 'white' }}
+                                style={{ background: 'var(--w-10)', color: 'white' }}
                             >
                                 <X size={20} />
                             </button>
@@ -644,7 +646,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                             </div>
                             <div>
                                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>RIR OBJ.</div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#fca5a5' }}>{previewExercise.rir || '-'}</div>
+                                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-accent-soft)' }}>{previewExercise.rir || '-'}</div>
                             </div>
                             <div>
                                 <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>DESCANSO</div>
@@ -654,7 +656,7 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
 
                         {previewExercise.notes && (
                             <p style={{ marginTop: 'var(--spacing-md)', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                                💡 {previewExercise.notes}
+                                Nota: {previewExercise.notes}
                             </p>
                         )}
                     </div>

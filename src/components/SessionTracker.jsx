@@ -6,6 +6,7 @@ import {
     addSet,
     updateSet,
     deleteSet,
+    deleteSession,
     updateSession,
     getSetsByExercise
 } from '../db/database';
@@ -15,6 +16,7 @@ import ExerciseMedia from './ExerciseMedia';
 import EditSetModal from './EditSetModal';
 import { requestWakeLock, releaseWakeLock } from '../utils/wakeLock';
 import { saveSession, clearSession } from '../utils/sessionStorage';
+import { useFeedback } from './Feedback';
 
 function parseRestTime(restString) {
     if (!restString) return 90;
@@ -85,6 +87,7 @@ function parseSetTargetRir(exercise, setNum) {
 }
 
 export default function SessionTracker({ workout, onClose }) {
+    const { toast, confirm } = useFeedback();
     const [exercises, setExercises] = useState([]);
     const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
     const [currentSetNumber, setCurrentSetNumber] = useState(1);
@@ -212,12 +215,12 @@ export default function SessionTracker({ workout, onClose }) {
     // Complete current set
     async function handleCompleteSet() {
         if (!sessionId) {
-            alert('Inicializando sesión... Por favor, pulsa en un segundo.');
+            toast('Inicializando sesión… prueba de nuevo en un segundo.', 'info');
             return;
         }
 
         if (!weight || !reps) {
-            alert('Introduce el peso y las repeticiones realizadas');
+            toast('Introduce el peso y las repeticiones realizadas', 'error');
             return;
         }
 
@@ -399,7 +402,7 @@ export default function SessionTracker({ workout, onClose }) {
 
     async function completeSession() {
         if (!sessionId) {
-            alert('Error: No se ha detectado el identificador de sesión.');
+            toast('No se ha detectado el identificador de sesión.', 'error');
             return;
         }
         const duration = Math.max(1, Math.floor((Date.now() - startTime) / 1000 / 60));
@@ -410,7 +413,7 @@ export default function SessionTracker({ workout, onClose }) {
             navigator.vibrate([300, 150, 300]);
         }
 
-        alert('¡SESIÓN COMPLETADA COMO UNA BESTIA! 🦍💪');
+        toast('Sesión completada. ¡Gran trabajo!');
         onClose();
     }
 
@@ -427,14 +430,14 @@ export default function SessionTracker({ workout, onClose }) {
             sessionSets
         };
         saveSession(sessionData);
-        alert('Sesión pausada. Puedes continuarla cuando vuelvas.');
+        toast('Sesión pausada. Puedes continuarla cuando vuelvas.', 'info');
         onClose();
     }
 
     if (!currentExercise) {
         return (
             <div style={{ padding: 'var(--spacing-2xl)', textAlign: 'center' }}>
-                <p>Cargando ejercicio...</p>
+                <p>Cargando ejercicio…</p>
             </div>
         );
     }
@@ -480,7 +483,7 @@ export default function SessionTracker({ workout, onClose }) {
                             <button
                                 onClick={() => setShowNotes(true)}
                                 className="btn-icon"
-                                style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}
+                                style={{ background: 'var(--w-20)', color: 'white' }}
                                 title="Ver notas"
                             >
                                 <StickyNote size={20} />
@@ -488,7 +491,7 @@ export default function SessionTracker({ workout, onClose }) {
                             <button
                                 onClick={handlePauseSession}
                                 className="btn-icon"
-                                style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}
+                                style={{ background: 'var(--w-20)', color: 'white' }}
                                 title="Pausar sesión"
                             >
                                 <Pause size={20} />
@@ -496,14 +499,14 @@ export default function SessionTracker({ workout, onClose }) {
                             <button
                                 onClick={() => setShowFinishModal(true)}
                                 className="btn-icon"
-                                style={{ background: 'rgba(76, 175, 80, 0.35)', color: '#FFFFFF', border: '1px solid rgba(76, 175, 80, 0.6)' }}
+                                style={{ background: 'var(--ok-35)', color: 'var(--color-white)', border: '1px solid var(--ok-60)' }}
                                 title="Finalizar sesión"
                             >
                                 <Flag size={18} />
                             </button>
                             <button
                                 onClick={async () => {
-                                    if (window.confirm('¿Seguro que quieres salir? Perderás el progreso de esta sesión.')) {
+                                    if (await confirm({ title: '¿Salir de la sesión?', message: 'Perderás el progreso de esta sesión.', confirmLabel: 'Salir y descartar', cancelLabel: 'Seguir entrenando', danger: true })) {
                                         clearSession();
                                         if (sessionId) {
                                             await deleteSession(Number(sessionId));
@@ -512,7 +515,7 @@ export default function SessionTracker({ workout, onClose }) {
                                     }
                                 }}
                                 className="btn-icon"
-                                style={{ background: 'rgba(255, 255, 255, 0.2)', color: 'white' }}
+                                style={{ background: 'var(--w-20)', color: 'white' }}
                                 title="Cerrar"
                             >
                                 <X size={20} />
@@ -523,7 +526,7 @@ export default function SessionTracker({ workout, onClose }) {
                     {/* Compact Progress Bar */}
                     <div style={{
                         marginTop: '10px',
-                        background: 'rgba(0, 0, 0, 0.3)',
+                        background: 'var(--k-30)',
                         borderRadius: 'var(--radius-full)',
                         height: '6px',
                         overflow: 'hidden'
@@ -531,7 +534,7 @@ export default function SessionTracker({ workout, onClose }) {
                         <div style={{
                             width: `${Math.max(5, progressPercent)}%`,
                             height: '100%',
-                            background: '#FFFFFF',
+                            background: 'var(--color-white)',
                             transition: 'width 0.3s ease'
                         }} />
                     </div>
@@ -540,7 +543,7 @@ export default function SessionTracker({ workout, onClose }) {
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        color: 'rgba(255, 255, 255, 0.9)',
+                        color: 'var(--w-90)',
                         fontSize: '0.75rem',
                         marginTop: '4px'
                     }}>
@@ -549,24 +552,24 @@ export default function SessionTracker({ workout, onClose }) {
                             type="button"
                             onClick={() => {
                                 requestWakeLock();
-                                alert('⚡ Pantalla fija activada (NoSleep activo). Tu pantalla no se apagará durante el entreno.');
+                                toast('Pantalla fija activada: no se apagará durante el entreno.');
                             }}
                             style={{
-                                background: 'rgba(76, 175, 80, 0.2)',
-                                border: '1px solid rgba(76, 175, 80, 0.4)',
+                                background: 'var(--ok-20)',
+                                border: '1px solid var(--ok-40)',
                                 borderRadius: '12px',
                                 padding: '2px 8px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '4px',
-                                color: '#a5d6a7',
+                                color: 'var(--ok-soft)',
                                 fontWeight: 700,
                                 fontSize: '0.7rem',
                                 cursor: 'pointer'
                             }}
                             title="Toca para asegurar que la pantalla no se apague"
                         >
-                            <span>⚡ Pantalla activa</span>
+                            <span>Pantalla activa</span>
                             <span>·</span>
                             <span>{progressPercent}%</span>
                         </button>
@@ -605,29 +608,29 @@ export default function SessionTracker({ workout, onClose }) {
                                         gap: '5px',
                                         padding: '5px 10px',
                                         borderRadius: '16px',
-                                        border: isCurrent ? '2px solid #FFFFFF' : '1px solid rgba(255,255,255,0.2)',
+                                        border: isCurrent ? '2px solid var(--color-white)' : '1px solid var(--w-20)',
                                         background: isCurrent 
-                                            ? 'rgba(0, 0, 0, 0.45)' 
+                                            ? 'var(--k-45)' 
                                             : isCompleted 
-                                                ? 'rgba(76, 175, 80, 0.25)' 
+                                                ? 'var(--ok-25)' 
                                                 : isPartial 
-                                                    ? 'rgba(255, 152, 0, 0.25)' 
-                                                    : 'rgba(0, 0, 0, 0.2)',
-                                        color: '#FFFFFF',
+                                                    ? 'var(--warn-25)' 
+                                                    : 'var(--k-20)',
+                                        color: 'var(--color-white)',
                                         fontWeight: isCurrent ? 800 : 600,
                                         fontSize: '0.72rem',
                                         cursor: 'pointer',
-                                        boxShadow: isCurrent ? '0 0 8px rgba(0, 0, 0, 0.5)' : 'none'
+                                        boxShadow: isCurrent ? '0 0 8px var(--k-50)' : 'none'
                                     }}
                                 >
                                     {isCompleted ? (
-                                        <Check size={12} color="#a5d6a7" strokeWidth={3} />
+                                        <Check size={12} color="var(--ok-soft)" strokeWidth={3} />
                                     ) : (
                                         <span style={{ 
                                             width: '7px', 
                                             height: '7px', 
                                             borderRadius: '50%', 
-                                            background: isPartial ? '#ffb74d' : 'rgba(255,255,255,0.4)' 
+                                            background: isPartial ? 'var(--color-warning)' : 'var(--w-40)' 
                                         }} />
                                     )}
                                     <span>{idx + 1}. {ex.name.length > 13 ? ex.name.slice(0, 13) + '…' : ex.name}</span>
@@ -635,7 +638,7 @@ export default function SessionTracker({ workout, onClose }) {
                                         opacity: 0.9, 
                                         fontSize: '0.68rem', 
                                         fontWeight: 700,
-                                        color: isCompleted ? '#a5d6a7' : isPartial ? '#ffb74d' : 'rgba(255,255,255,0.8)' 
+                                        color: isCompleted ? 'var(--ok-soft)' : isPartial ? 'var(--color-warning)' : 'var(--w-80)' 
                                     }}>
                                         ({exDone}/{exTotal})
                                     </span>
@@ -664,8 +667,8 @@ export default function SessionTracker({ workout, onClose }) {
                             {currentExercise.muscleGroup && (
                                 <span style={{
                                     display: 'inline-block',
-                                    background: 'rgba(211, 47, 47, 0.25)',
-                                    color: '#ff8a80',
+                                    background: 'var(--red-25)',
+                                    color: 'var(--color-accent-soft)',
                                     border: '1px solid var(--primary)',
                                     padding: '2px 8px',
                                     borderRadius: '4px',
@@ -682,7 +685,7 @@ export default function SessionTracker({ workout, onClose }) {
                             </h2>
                             {currentExercise.notes && (
                                 <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0, fontStyle: 'italic' }}>
-                                    💡 {currentExercise.notes}
+                                    Nota: {currentExercise.notes}
                                 </p>
                             )}
                         </div>
@@ -710,7 +713,7 @@ export default function SessionTracker({ workout, onClose }) {
                         </div>
                         <div>
                             <div style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>RIR OBJ.</div>
-                            <div style={{ fontWeight: 700, color: '#fca5a5' }}>{currentExercise.rir || '-'}</div>
+                            <div style={{ fontWeight: 700, color: 'var(--color-accent-soft)' }}>{currentExercise.rir || '-'}</div>
                         </div>
                         <div>
                             <div style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>DESCANSO</div>
@@ -734,8 +737,8 @@ export default function SessionTracker({ workout, onClose }) {
                                         justifyContent: 'space-between',
                                         alignItems: 'center',
                                         padding: '8px 12px',
-                                        background: 'rgba(76, 175, 80, 0.12)',
-                                        border: '1px solid rgba(76, 175, 80, 0.3)',
+                                        background: 'var(--ok-12)',
+                                        border: '1px solid var(--ok-30)',
                                         borderRadius: 'var(--radius-md)',
                                         fontSize: '0.85rem'
                                     }}
@@ -745,7 +748,7 @@ export default function SessionTracker({ workout, onClose }) {
                                         <span style={{ fontWeight: 700, color: 'var(--success)' }}>
                                             Serie {s.setNumber}:
                                         </span>
-                                        <span style={{ fontWeight: 600, color: '#FFFFFF' }}>
+                                        <span style={{ fontWeight: 600, color: 'var(--color-white)' }}>
                                             {s.weight} kg × {s.reps} reps
                                         </span>
                                         <span style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>
@@ -756,9 +759,9 @@ export default function SessionTracker({ workout, onClose }) {
                                         type="button"
                                         onClick={() => setEditingSet(s)}
                                         style={{
-                                            background: 'rgba(255, 255, 255, 0.12)',
-                                            border: '1px solid rgba(255, 255, 255, 0.2)',
-                                            color: '#FFFFFF',
+                                            background: 'var(--w-12)',
+                                            border: '1px solid var(--w-20)',
+                                            color: 'var(--color-white)',
                                             borderRadius: 'var(--radius-sm)',
                                             padding: '4px 8px',
                                             display: 'flex',
@@ -784,7 +787,7 @@ export default function SessionTracker({ workout, onClose }) {
                     <div className="card" style={{
                         padding: '16px 12px',
                         border: '2px solid var(--primary)',
-                        background: 'linear-gradient(180deg, #1f1414 0%, #171717 100%)',
+                        background: 'linear-gradient(180deg, var(--color-paper-3) 0%, var(--color-paper-2) 100%)',
                         marginBottom: 'var(--spacing-lg)',
                         width: '100%',
                         maxWidth: '100%',
@@ -803,7 +806,7 @@ export default function SessionTracker({ workout, onClose }) {
                             }}>
                                 SERIE {currentSetNumber} DE {totalSets}
                             </div>
-                            <div style={{ fontSize: '0.8rem', color: '#ff8a80', fontWeight: 600 }}>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--color-accent-soft)', fontWeight: 600 }}>
                                 Obj: {targetRepsLabel} reps · RIR {targetRirLabel}
                             </div>
                         </div>
@@ -831,7 +834,7 @@ export default function SessionTracker({ workout, onClose }) {
                                         background: 'var(--bg-input)',
                                         border: '1px solid var(--border-light)',
                                         borderRadius: 'var(--radius-md)',
-                                        color: '#FFFFFF',
+                                        color: 'var(--color-white)',
                                         boxSizing: 'border-box'
                                     }}
                                 />
@@ -849,8 +852,8 @@ export default function SessionTracker({ workout, onClose }) {
                                             padding: '8px 0',
                                             borderRadius: 'var(--radius-sm)',
                                             border: '1px solid var(--border)',
-                                            background: val > 0 ? 'rgba(211, 47, 47, 0.15)' : 'rgba(255, 255, 255, 0.06)',
-                                            color: val > 0 ? '#ff8a80' : 'var(--text-secondary)',
+                                            background: val > 0 ? 'var(--red-15)' : 'var(--w-06)',
+                                            color: val > 0 ? 'var(--color-accent-soft)' : 'var(--text-secondary)',
                                             fontWeight: 700,
                                             fontSize: '0.8rem',
                                             cursor: 'pointer'
@@ -882,7 +885,7 @@ export default function SessionTracker({ workout, onClose }) {
                                         background: 'var(--bg-input)',
                                         border: '1px solid var(--border)',
                                         borderRadius: 'var(--radius-md)',
-                                        color: '#FFFFFF',
+                                        color: 'var(--color-white)',
                                         cursor: 'pointer',
                                         padding: 0
                                     }}
@@ -905,7 +908,7 @@ export default function SessionTracker({ workout, onClose }) {
                                         background: 'var(--bg-input)',
                                         border: '1px solid var(--border-light)',
                                         borderRadius: 'var(--radius-md)',
-                                        color: '#FFFFFF',
+                                        color: 'var(--color-white)',
                                         boxSizing: 'border-box'
                                     }}
                                 />
@@ -923,7 +926,7 @@ export default function SessionTracker({ workout, onClose }) {
                                         background: 'var(--bg-input)',
                                         border: '1px solid var(--border)',
                                         borderRadius: 'var(--radius-md)',
-                                        color: '#FFFFFF',
+                                        color: 'var(--color-white)',
                                         cursor: 'pointer',
                                         padding: 0
                                     }}
@@ -951,7 +954,7 @@ export default function SessionTracker({ workout, onClose }) {
                                                 borderRadius: 'var(--radius-sm)',
                                                 border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border)',
                                                 background: isSelected ? 'var(--gradient-primary)' : 'var(--bg-input)',
-                                                color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
+                                                color: isSelected ? 'var(--color-white)' : 'var(--text-secondary)',
                                                 fontWeight: 800,
                                                 fontSize: '0.8rem',
                                                 cursor: 'pointer'
@@ -977,7 +980,7 @@ export default function SessionTracker({ workout, onClose }) {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: '8px',
-                                boxShadow: '0 4px 20px rgba(211, 47, 47, 0.4)'
+                                boxShadow: '0 4px 20px var(--red-40)'
                             }}
                         >
                             <Check size={24} />
@@ -1043,7 +1046,7 @@ export default function SessionTracker({ workout, onClose }) {
                             fontWeight: 800,
                             padding: '14px 16px',
                             fontSize: '0.95rem',
-                            boxShadow: '0 4px 16px rgba(211, 47, 47, 0.4)',
+                            boxShadow: '0 4px 16px var(--red-40)',
                             boxSizing: 'border-box',
                             letterSpacing: '0.5px'
                         }}
@@ -1097,26 +1100,26 @@ export default function SessionTracker({ workout, onClose }) {
                                 maxWidth: '440px',
                                 width: '92%',
                                 textAlign: 'center',
-                                background: '#1c1c1e',
-                                border: isAllComplete ? '2px solid var(--success)' : '2px solid #ff9800',
-                                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.8)'
+                                background: 'var(--color-paper-2)',
+                                border: isAllComplete ? '2px solid var(--success)' : '2px solid var(--color-warning)',
+                                boxShadow: '0 8px 32px var(--k-80)'
                             }}
                         >
                             <div style={{
                                 width: '60px',
                                 height: '60px',
                                 borderRadius: '50%',
-                                background: isAllComplete ? 'rgba(76, 175, 80, 0.15)' : 'rgba(255, 152, 0, 0.15)',
+                                background: isAllComplete ? 'var(--ok-15)' : 'var(--warn-15)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 margin: '0 auto 16px',
-                                border: isAllComplete ? '2px solid var(--success)' : '2px solid #ff9800'
+                                border: isAllComplete ? '2px solid var(--success)' : '2px solid var(--color-warning)'
                             }}>
                                 {isAllComplete ? (
                                     <Check size={32} color="var(--success)" strokeWidth={3} />
                                 ) : (
-                                    <AlertTriangle size={32} color="#ff9800" />
+                                    <AlertTriangle size={32} color="var(--color-warning)" />
                                 )}
                             </div>
 
@@ -1130,11 +1133,11 @@ export default function SessionTracker({ workout, onClose }) {
                                 </p>
                             ) : (
                                 <div style={{ textAlign: 'left', marginBottom: '20px' }}>
-                                    <p style={{ color: '#ffb74d', fontSize: '0.85rem', margin: '0 0 10px 0', fontWeight: 600 }}>
-                                        ⚠️ Aún te queda{pending.length > 1 ? 'n' : ''} {pending.length} ejercicio{pending.length > 1 ? 's' : ''} pendiente{pending.length > 1 ? 's' : ''}:
+                                    <p style={{ color: 'var(--color-warning)', fontSize: '0.85rem', margin: '0 0 10px 0', fontWeight: 600 }}>
+                                        Aún te queda{pending.length > 1 ? 'n' : ''} {pending.length} ejercicio{pending.length > 1 ? 's' : ''} pendiente{pending.length > 1 ? 's' : ''}:
                                     </p>
                                     <div style={{
-                                        background: 'rgba(0, 0, 0, 0.4)',
+                                        background: 'var(--k-40)',
                                         borderRadius: 'var(--radius-md)',
                                         padding: '8px 12px',
                                         maxHeight: '160px',
@@ -1153,18 +1156,18 @@ export default function SessionTracker({ workout, onClose }) {
                                                     justifyContent: 'space-between',
                                                     alignItems: 'center',
                                                     padding: '8px 4px',
-                                                    borderBottom: '1px solid rgba(255, 255, 255, 0.06)',
+                                                    borderBottom: '1px solid var(--w-06)',
                                                     cursor: 'pointer',
                                                     fontSize: '0.85rem'
                                                 }}
                                                 title="Toca para ir a este ejercicio"
                                             >
-                                                <span style={{ fontWeight: 600, color: '#FFFFFF' }}>
+                                                <span style={{ fontWeight: 600, color: 'var(--color-white)' }}>
                                                     {p.index + 1}. {p.name}
                                                 </span>
                                                 <span style={{
-                                                    background: p.completed > 0 ? 'rgba(255, 152, 0, 0.2)' : 'rgba(255, 255, 255, 0.1)',
-                                                    color: p.completed > 0 ? '#ffb74d' : 'var(--text-muted)',
+                                                    background: p.completed > 0 ? 'var(--warn-20)' : 'var(--w-10)',
+                                                    color: p.completed > 0 ? 'var(--color-warning)' : 'var(--text-muted)',
                                                     padding: '2px 8px',
                                                     borderRadius: '10px',
                                                     fontSize: '0.75rem',
@@ -1202,9 +1205,9 @@ export default function SessionTracker({ workout, onClose }) {
                                     style={{
                                         width: '100%',
                                         fontWeight: 700,
-                                        background: isAllComplete ? 'var(--gradient-primary)' : 'rgba(211, 47, 47, 0.2)',
-                                        borderColor: isAllComplete ? 'transparent' : 'rgba(211, 47, 47, 0.5)',
-                                        color: isAllComplete ? '#FFFFFF' : '#ff8a80'
+                                        background: isAllComplete ? 'var(--gradient-primary)' : 'var(--red-20)',
+                                        borderColor: isAllComplete ? 'transparent' : 'var(--red-50)',
+                                        color: isAllComplete ? 'var(--color-white)' : 'var(--color-accent-soft)'
                                     }}
                                 >
                                     {isAllComplete ? 'Guardar y Finalizar Sesión 🦍' : 'Finalizar sesión de todos modos'}
