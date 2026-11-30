@@ -1,8 +1,8 @@
 # 🦍 GorilApp v2.3.0 - Documento de Traspaso (Handoff)
 
-**Última sesión**: 2026-11-30 — Mesociclo 2 (sesiones 5–8), GIFs ampliables en sesión, sync de catálogo a 8 plantillas.  
+**Última sesión**: 2026-11-30 — Mesociclo 2 + GIF consultable en sesión/descanso (v2.3.1).  
 **Autor**: Jimmy80 & Antigravity  
-**Versión**: `2.3.0` (desplegada en LXC 111)  
+**Versión**: `2.3.1` (desplegada en LXC 111)  
 **Estado**: Producción activa. Catálogo con Rutina Septiembre + Mesociclo 2.  
 **Acceso Remoto**: `https://jamesnas.tail7ea469.ts.net`
 
@@ -94,7 +94,7 @@ npm start
   - *Rutina Septiembre* (1–4, 30 ejercicios).
   - *Mesociclo 2* (5–8, 30 ejercicios; inicio 30/11/2026, Excel Curro López).
 - Fuente seed: `src/data/workoutData.js`; GIFs vía `exerciseDbId` + `src/data/exerciseImages.js`.
-- Tocar el GIF en detalle o en `SessionTracker` abre vista ampliada.
+- GIF en sesión: tocar miniatura, botón «Ver GIF / técnica», icono ampliar en cabecera, o desde el descanso (`ExercisePreviewModal` en `document.body`).
 - **Respaldos**: viven en `backups/` (ignorado por git, nunca en `public/`, que se despliega y se sirve). Se restauran desde *Perfil → Importar datos*. La «sesión de ejemplo» está codificada en `importCompletedSessionSeed()` de `src/db/database.js`.
 - **Editor de Series**: Modal compacto (`src/components/EditSetModal.jsx`) sin scroll para corregir peso, repeticiones o RIR sobre la marcha.
 
