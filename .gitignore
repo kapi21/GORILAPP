@@ -37,6 +37,7 @@ android/app/build/
 
 .env
 .env.*
+proxmox.txt
 BACKUP_*.json
 gorilapp-backup-*.json
 backups/

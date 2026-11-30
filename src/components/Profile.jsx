@@ -5,11 +5,11 @@ import { syncRutinaSeptiembre, importCompletedSessionSeed } from '../db/database
 import InstallPwaPrompt from './InstallPwaPrompt';
 import { useFeedback } from './Feedback';
 
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.3.1';
 
 const NEWS = [
+    { title: 'GIF en sesión', text: 'Durante el entreno: toca el GIF, «Ver GIF / técnica» o el icono de ampliar (también en el descanso).' },
     { title: 'Mesociclo 2', text: '4 sesiones nuevas (5–8) con GIFs, RIR y notas del plan Curro López (inicio 30/11/2026).' },
-    { title: 'GIF a pantalla grande', text: 'Toca el GIF en la ficha o durante la sesión para ver la animación ampliada.' },
     { title: 'Análisis de progreso', text: 'Récords personales, 1RM estimado, volumen por sesión y tendencia fiable en cada ejercicio.' },
     { title: 'Avisos propios', text: 'Confirmaciones y mensajes integrados en la app, sin ventanas del navegador.' }
 ];

@@ -2,7 +2,7 @@
 
 **Última sesión**: 2026-11-30 — Mesociclo 2 (sesiones 5–8), GIFs ampliables en sesión, sync de catálogo a 8 plantillas.  
 **Autor**: Jimmy80 & Antigravity  
-**Versión**: `2.3.0` (desplegando en LXC 111)  
+**Versión**: `2.3.0` (desplegada en LXC 111)  
 **Estado**: Producción activa. Catálogo con Rutina Septiembre + Mesociclo 2.  
 **Acceso Remoto**: `https://jamesnas.tail7ea469.ts.net`
 
@@ -152,5 +152,5 @@ npm start
 ## 10. Trucos y problemas conocidos
 - **Acceso por Tailscale falla en el móvil**: probar a desactivar el DNS privado de Android o reiniciar la VPN de Tailscale. El servidor, el DNAT y el certificado estaban correctos.
 - **Móvil con versión antigua**: cerrar la pestaña/PWA y reabrir (a veces dos veces). Borrar los datos del sitio elimina IndexedDB: exportar backup antes.
-- El deploy necesita la contraseña de root de Proxmox de forma interactiva; en sesiones de Claude se lanza en una pestaña de terminal y la escribe el usuario.
+- Deploy: lee `GORILAPP_PVE_PASS`, o `proxmox.txt` en la raíz (ignorado por git), o pide la pass por consola.
 - Sin `puppeteer-core` no funciona el tier de render de sloplint (`--render`).

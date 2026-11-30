@@ -16,6 +16,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import ExerciseModal from './ExerciseModal';
 import ExerciseMedia from './ExerciseMedia';
+import ExercisePreviewModal from './ExercisePreviewModal';
 import EditSetModal from './EditSetModal';
 import { useFeedback } from './Feedback';
 
@@ -569,98 +570,11 @@ export default function WorkoutDetail({ workout, onBack, onStartSession }) {
                 />
             )}
 
-            {/* Large Exercise Preview Modal */}
             {previewExercise && (
-                <div
-                    style={{
-                        position: 'fixed',
-                        inset: 0,
-                        background: 'var(--k-88)',
-                        zIndex: 9999,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: 'var(--spacing-md)',
-                        backdropFilter: 'blur(5px)'
-                    }}
-                    onClick={() => setPreviewExercise(null)}
-                >
-                    <div
-                        style={{
-                            background: 'var(--bg-card)',
-                            borderRadius: 'var(--radius-lg)',
-                            padding: 'var(--spacing-lg)',
-                            maxWidth: '420px',
-                            width: '100%',
-                            border: '1px solid var(--border)',
-                            position: 'relative'
-                        }}
-                        onClick={e => e.stopPropagation()}
-                    >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--spacing-md)' }}>
-                            <div>
-                                {previewExercise.muscleGroup && (
-                                    <span style={{
-                                        ...getMuscleBadgeStyle(previewExercise.muscleGroup),
-                                        padding: '2px 8px',
-                                        borderRadius: '4px',
-                                        fontSize: '0.7rem',
-                                        fontWeight: 800
-                                    }}>
-                                        {previewExercise.muscleGroup}
-                                    </span>
-                                )}
-                                <h3 style={{ margin: '4px 0 0 0', fontSize: '1.2rem' }}>{previewExercise.name}</h3>
-                            </div>
-                            <button
-                                onClick={() => setPreviewExercise(null)}
-                                className="btn-icon"
-                                style={{ background: 'var(--w-10)', color: 'white' }}
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <ExerciseMedia
-                            exerciseName={previewExercise.name}
-                            exerciseDbId={previewExercise.exerciseDbId}
-                            gifUrl={previewExercise.gifUrl}
-                            height="260px"
-                            width="100%"
-                            autoAnimate={true}
-                        />
-
-                        <div style={{
-                            marginTop: 'var(--spacing-md)',
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(3, 1fr)',
-                            gap: '8px',
-                            background: 'var(--bg-input)',
-                            padding: '10px',
-                            borderRadius: 'var(--radius-md)',
-                            textAlign: 'center'
-                        }}>
-                            <div>
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>REPS OBJ.</div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{previewExercise.reps}</div>
-                            </div>
-                            <div>
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>RIR OBJ.</div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-accent-soft)' }}>{previewExercise.rir || '-'}</div>
-                            </div>
-                            <div>
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>DESCANSO</div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{previewExercise.rest || '2\''}</div>
-                            </div>
-                        </div>
-
-                        {previewExercise.notes && (
-                            <p style={{ marginTop: 'var(--spacing-md)', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                                Nota: {previewExercise.notes}
-                            </p>
-                        )}
-                    </div>
-                </div>
+                <ExercisePreviewModal
+                    exercise={previewExercise}
+                    onClose={() => setPreviewExercise(null)}
+                />
             )}
 
             {/* Edit Set Modal */}

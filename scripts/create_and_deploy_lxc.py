@@ -24,8 +24,22 @@ ROOT = Path(__file__).resolve().parents[1]
 # Cargar configuración Proxmox
 PVE_HOST = os.environ.get("GORILAPP_PVE_HOST", "192.168.1.58")
 PVE_USER = os.environ.get("GORILAPP_PVE_USER", "root")
-PVE_PASS = os.environ.get("GORILAPP_PVE_PASS") or getpass.getpass(f"Contrasena de {PVE_USER}@{PVE_HOST}: ")
 VMID = "111"
+
+
+def _load_pve_pass() -> str:
+    env_pass = os.environ.get("GORILAPP_PVE_PASS")
+    if env_pass:
+        return env_pass
+    pass_file = ROOT / "proxmox.txt"
+    if pass_file.is_file():
+        value = pass_file.read_text(encoding="utf-8").strip()
+        if value:
+            return value
+    return getpass.getpass(f"Contrasena de {PVE_USER}@{PVE_HOST}: ")
+
+
+PVE_PASS = _load_pve_pass()
 IP = "192.168.1.71"
 HOSTNAME = "gorilapp"
 TEMPLATE = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { X, Volume2 } from 'lucide-react';
+import { X, Maximize2 } from 'lucide-react';
 
-export default function RestTimer({ duration, onComplete, onSkip }) {
+export default function RestTimer({ duration, onComplete, onSkip, exercise = null, onPreview = null }) {
     const targetEndTimeRef = useRef(Date.now() + duration * 1000);
     const [timeLeft, setTimeLeft] = useState(duration);
     const audioRef = useRef(null);
@@ -120,6 +120,21 @@ export default function RestTimer({ duration, onComplete, onSkip }) {
                         {formatTime(timeLeft)}
                     </div>
                 </div>
+
+                {exercise && onPreview && (
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onPreview();
+                        }}
+                        className="btn btn-secondary btn-lg"
+                        style={{ width: '100%', marginBottom: '10px' }}
+                    >
+                        <Maximize2 size={18} aria-hidden="true" />
+                        Ver GIF: {exercise.name.length > 28 ? `${exercise.name.slice(0, 28)}…` : exercise.name}
+                    </button>
+                )}
 
                 <button onClick={onSkip} className="btn btn-primary btn-lg" style={{ width: '100%' }}>
                     Saltar Descanso

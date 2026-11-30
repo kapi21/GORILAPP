@@ -36,10 +36,25 @@ export default function ExerciseMedia({
         return () => clearInterval(interval);
     }, [autoAnimate, gifUrl, images, hasError]);
 
+    const interactiveProps = onClick
+        ? {
+            role: 'button',
+            tabIndex: 0,
+            onClick,
+            onKeyDown: (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onClick(e);
+                }
+            },
+            'aria-label': `Ver animación de ${exerciseName}`
+        }
+        : {};
+
     if (gifUrl) {
         return (
             <div
-                onClick={onClick}
+                {...interactiveProps}
                 style={{
                     height,
                     width,
@@ -48,18 +63,22 @@ export default function ExerciseMedia({
                     borderRadius: 'var(--radius-md)',
                     background: 'var(--color-paper)',
                     cursor: onClick ? 'pointer' : 'default',
+                    touchAction: 'manipulation',
+                    WebkitTapHighlightColor: 'transparent',
                     ...style
                 }}
             >
                 <img
                     src={gifUrl}
                     alt={exerciseName}
+                    draggable={false}
                     onError={() => setHasError(true)}
                     style={{
                         width: '100%',
                         height: '100%',
                         objectFit: 'contain',
-                        display: 'block'
+                        display: 'block',
+                        pointerEvents: 'none'
                     }}
                 />
             </div>
@@ -69,7 +88,7 @@ export default function ExerciseMedia({
     if (hasError || !images) {
         return (
             <div
-                onClick={onClick}
+                {...interactiveProps}
                 style={{
                     height,
                     width,
@@ -83,6 +102,8 @@ export default function ExerciseMedia({
                     color: 'var(--text-muted)',
                     cursor: onClick ? 'pointer' : 'default',
                     border: '1px solid var(--border)',
+                    touchAction: 'manipulation',
+                    WebkitTapHighlightColor: 'transparent',
                     ...style
                 }}
             >
@@ -98,7 +119,7 @@ export default function ExerciseMedia({
 
     return (
         <div
-            onClick={onClick}
+            {...interactiveProps}
             style={{
                 height,
                 width,
@@ -108,6 +129,8 @@ export default function ExerciseMedia({
                 background: 'var(--color-paper)',
                 cursor: onClick ? 'pointer' : 'default',
                 border: '1px solid var(--border)',
+                touchAction: 'manipulation',
+                WebkitTapHighlightColor: 'transparent',
                 ...style
             }}
         >
@@ -124,6 +147,7 @@ export default function ExerciseMedia({
             <img
                 src={currentSrc}
                 alt={exerciseName}
+                draggable={false}
                 onLoad={() => setIsLoaded(true)}
                 onError={() => setHasError(true)}
                 style={{
@@ -131,7 +155,8 @@ export default function ExerciseMedia({
                     height: '100%',
                     objectFit: 'contain',
                     transition: 'opacity 0.2s ease',
-                    opacity: isLoaded ? 1 : 0.4
+                    opacity: isLoaded ? 1 : 0.4,
+                    pointerEvents: 'none'
                 }}
             />
 

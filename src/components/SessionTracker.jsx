@@ -13,6 +13,7 @@ import {
 import RestTimer from './RestTimer';
 import NotesModal from './NotesModal';
 import ExerciseMedia from './ExerciseMedia';
+import ExercisePreviewModal from './ExercisePreviewModal';
 import EditSetModal from './EditSetModal';
 import { requestWakeLock, releaseWakeLock } from '../utils/wakeLock';
 import { saveSession, clearSession } from '../utils/sessionStorage';
@@ -482,6 +483,16 @@ export default function SessionTracker({ workout, onClose }) {
                         </div>
                         <div style={{ display: 'flex', gap: '8px' }}>
                             <button
+                                type="button"
+                                onClick={() => currentExercise && setPreviewExercise(currentExercise)}
+                                className="btn-icon"
+                                style={{ background: 'var(--w-20)', color: 'white' }}
+                                title="Ver GIF / técnica"
+                                aria-label="Ver GIF del ejercicio actual"
+                            >
+                                <Maximize2 size={20} />
+                            </button>
+                            <button
                                 onClick={() => setShowNotes(true)}
                                 className="btn-icon"
                                 style={{ background: 'var(--w-20)', color: 'white' }}
@@ -654,38 +665,32 @@ export default function SessionTracker({ workout, onClose }) {
                 {/* Exercise Identity Banner */}
                 <div className="card" style={{ padding: 'var(--spacing-md)', marginBottom: 'var(--spacing-md)' }}>
                     <div style={{ display: 'flex', gap: 'var(--spacing-md)', alignItems: 'center' }}>
-                        <div style={{ position: 'relative', width: '100px', flexShrink: 0 }}>
+                        <div style={{ position: 'relative', width: '112px', flexShrink: 0 }}>
                             <ExerciseMedia
                                 exerciseName={currentExercise.name}
                                 exerciseDbId={currentExercise.exerciseDbId}
                                 gifUrl={currentExercise.gifUrl}
-                                height="100px"
-                                width="100px"
+                                height="112px"
+                                width="112px"
                                 autoAnimate={true}
                                 onClick={() => setPreviewExercise(currentExercise)}
                             />
-                            <button
-                                type="button"
-                                onClick={() => setPreviewExercise(currentExercise)}
-                                aria-label="Ver animación del ejercicio"
+                            <span
+                                aria-hidden="true"
                                 style={{
                                     position: 'absolute',
-                                    top: '4px',
-                                    right: '4px',
-                                    background: 'var(--k-60)',
+                                    top: '6px',
+                                    right: '6px',
+                                    background: 'var(--k-70)',
                                     color: 'white',
-                                    border: 'none',
-                                    borderRadius: '4px',
-                                    padding: '2px',
-                                    cursor: 'pointer',
+                                    borderRadius: '6px',
+                                    padding: '4px',
                                     display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center'
+                                    pointerEvents: 'none'
                                 }}
-                                title="Ver animación grande"
                             >
-                                <Maximize2 size={12} />
-                            </button>
+                                <Maximize2 size={14} />
+                            </span>
                         </div>
                         <div style={{ flex: 1, minWidth: 0 }}>
                             {currentExercise.muscleGroup && (
@@ -708,10 +713,25 @@ export default function SessionTracker({ workout, onClose }) {
                                 {currentExercise.name}
                             </h2>
                             {currentExercise.notes && (
-                                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: 0, fontStyle: 'italic' }}>
+                                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', margin: '0 0 8px 0', fontStyle: 'italic' }}>
                                     Nota: {currentExercise.notes}
                                 </p>
                             )}
+                            <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => setPreviewExercise(currentExercise)}
+                                style={{
+                                    marginTop: currentExercise.notes ? 0 : '6px',
+                                    padding: '8px 12px',
+                                    fontSize: '0.8rem',
+                                    fontWeight: 700,
+                                    minHeight: '40px'
+                                }}
+                            >
+                                <Maximize2 size={16} aria-hidden="true" />
+                                Ver GIF / técnica
+                            </button>
                         </div>
                     </div>
 
@@ -1085,6 +1105,8 @@ export default function SessionTracker({ workout, onClose }) {
             {showTimer && (
                 <RestTimer
                     duration={timerDuration}
+                    exercise={currentExercise}
+                    onPreview={() => currentExercise && setPreviewExercise(currentExercise)}
                     onComplete={handleRestTimerComplete}
                     onSkip={() => setShowTimer(false)}
                 />
@@ -1253,102 +1275,10 @@ export default function SessionTracker({ workout, onClose }) {
             })()}
 
             {previewExercise && (
-                <div
-                    style={{
-                        position: 'fixed',
-                        inset: 0,
-                        background: 'var(--k-88)',
-                        zIndex: 9999,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: 'var(--spacing-md)',
-                        backdropFilter: 'blur(5px)'
-                    }}
-                    onClick={() => setPreviewExercise(null)}
-                >
-                    <div
-                        style={{
-                            background: 'var(--bg-card)',
-                            borderRadius: 'var(--radius-lg)',
-                            padding: 'var(--spacing-lg)',
-                            maxWidth: '420px',
-                            width: '100%',
-                            border: '1px solid var(--border)',
-                            position: 'relative'
-                        }}
-                        onClick={e => e.stopPropagation()}
-                    >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--spacing-md)' }}>
-                            <div>
-                                {previewExercise.muscleGroup && (
-                                    <span style={{
-                                        display: 'inline-block',
-                                        background: 'var(--red-25)',
-                                        color: 'var(--color-accent-soft)',
-                                        border: '1px solid var(--primary)',
-                                        padding: '2px 8px',
-                                        borderRadius: '4px',
-                                        fontSize: '0.7rem',
-                                        fontWeight: 800,
-                                        marginBottom: '4px'
-                                    }}>
-                                        {previewExercise.muscleGroup}
-                                    </span>
-                                )}
-                                <h3 style={{ margin: '4px 0 0 0', fontSize: '1.2rem' }}>{previewExercise.name}</h3>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setPreviewExercise(null)}
-                                className="btn-icon"
-                                style={{ background: 'var(--w-10)', color: 'white' }}
-                                aria-label="Cerrar vista del ejercicio"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <ExerciseMedia
-                            exerciseName={previewExercise.name}
-                            exerciseDbId={previewExercise.exerciseDbId}
-                            gifUrl={previewExercise.gifUrl}
-                            height="260px"
-                            width="100%"
-                            autoAnimate={true}
-                        />
-
-                        <div style={{
-                            marginTop: 'var(--spacing-md)',
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(3, 1fr)',
-                            gap: '8px',
-                            background: 'var(--bg-input)',
-                            padding: '10px',
-                            borderRadius: 'var(--radius-md)',
-                            textAlign: 'center'
-                        }}>
-                            <div>
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>REPS OBJ.</div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{previewExercise.reps}</div>
-                            </div>
-                            <div>
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>RIR OBJ.</div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-accent-soft)' }}>{previewExercise.rir || '-'}</div>
-                            </div>
-                            <div>
-                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>DESCANSO</div>
-                                <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{previewExercise.rest || '2\''}</div>
-                            </div>
-                        </div>
-
-                        {previewExercise.notes && (
-                            <p style={{ marginTop: 'var(--spacing-md)', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                                Nota: {previewExercise.notes}
-                            </p>
-                        )}
-                    </div>
-                </div>
+                <ExercisePreviewModal
+                    exercise={previewExercise}
+                    onClose={() => setPreviewExercise(null)}
+                />
             )}
         </div>
     );
