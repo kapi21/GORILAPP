@@ -8,6 +8,12 @@ Aplicación PWA diseñada para registrar tus entrenamientos de fuerza de forma r
 
 ## 📜 Historial de Cambios
 
+### v2.3.0 - Mesociclo 2 🦍
+- **Mesociclo 2**: 4 sesiones nuevas (5–8) con series, reps, RIR, descanso, notas y GIFs (plan Curro López, inicio 30/11/2026).
+- **Dos bloques**: Rutina Septiembre + Mesociclo 2 en la lista; el historial de sesiones anteriores se conserva.
+- **GIF ampliado**: toca el GIF en el detalle o durante la sesión para verlo a pantalla grande.
+- **Sync de catálogo**: restablece las 8 plantillas con IDs fijos sin borrar series ni historial.
+
 ### v2.2.0 - Rediseño, Análisis de Progreso & Avisos Propios 🦍
 - **Rediseño**: negro cálido con rojo de marca, superficies planas, mejor contraste y accesibilidad (navegación con `aria-current`, enlace «Saltar al contenido»).
 - **Progreso**: 1RM estimado (Epley/Brzycki), volumen por sesión, récords personales y tendencia fiable, con gráficas cargadas bajo demanda.

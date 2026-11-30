@@ -1,9 +1,24 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { ChevronRight, Calendar, Play, Pause, X, Dumbbell, Layers } from 'lucide-react';
 import { getWorkouts, getSessionsByWorkout } from '../db/database';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { getSavedSession, clearSession } from '../utils/sessionStorage';
+
+const BLOCK_ORDER = ['Rutina Septiembre', 'Mesociclo 2'];
+
+function sortBlocks(blocks) {
+    return [...blocks].sort((a, b) => {
+        const ia = BLOCK_ORDER.indexOf(a);
+        const ib = BLOCK_ORDER.indexOf(b);
+        if (ia !== -1 || ib !== -1) {
+            if (ia === -1) return 1;
+            if (ib === -1) return -1;
+            return ia - ib;
+        }
+        return a.localeCompare(b);
+    });
+}
 
 export default function WorkoutList({ onSelectWorkout }) {
     const [workouts, setWorkouts] = useState([]);
@@ -37,6 +52,19 @@ export default function WorkoutList({ onSelectWorkout }) {
         loadPausedSession();
     }, [loadWorkouts, loadPausedSession]);
 
+    const workoutsByBlock = useMemo(() => {
+        const groups = new Map();
+        for (const workout of workouts) {
+            const block = workout.block || 'Sin bloque';
+            if (!groups.has(block)) groups.set(block, []);
+            groups.get(block).push(workout);
+        }
+        return sortBlocks([...groups.keys()]).map(block => ({
+            block,
+            workouts: groups.get(block).sort((a, b) => (a.order || 0) - (b.order || 0))
+        }));
+    }, [workouts]);
+
     function handleContinueSession() {
         if (pausedSession) {
             const workout = workouts.find(w => w.id === pausedSession.workoutId);
@@ -51,11 +79,13 @@ export default function WorkoutList({ onSelectWorkout }) {
         setPausedSession(null);
     }
 
+    let cardIndex = 0;
+
     return (
         <div className="container page">
             <div className="row-between page-title">
                 <div>
-                    <h2 style={{ marginBottom: 0 }}>Rutina Septiembre</h2>
+                    <h2 style={{ marginBottom: 0 }}>Mis rutinas</h2>
                 </div>
                 <span className="badge">
                     <Layers size={14} aria-hidden="true" />
@@ -86,35 +116,45 @@ export default function WorkoutList({ onSelectWorkout }) {
                 </section>
             )}
 
-            <div className="grid grid-2 section-gap">
-                {workouts.map((workout, index) => {
-                    const stats = sessionStats[workout.id] || { count: 0, lastSession: null };
-                    const hasHistory = stats.count > 0;
+            {workoutsByBlock.map(({ block, workouts: blockWorkouts }) => (
+                <section key={block} className="section-gap" aria-labelledby={`block-${block}`}>
+                    <div className="row-between" style={{ marginBottom: 'var(--space-sm)' }}>
+                        <h3 id={`block-${block}`} style={{ marginBottom: 0, fontSize: 'var(--text-md)' }}>{block}</h3>
+                        <span className="badge">{blockWorkouts.length} sesiones</span>
+                    </div>
+                    <div className="grid grid-2">
+                        {blockWorkouts.map((workout) => {
+                            const stats = sessionStats[workout.id] || { count: 0, lastSession: null };
+                            const hasHistory = stats.count > 0;
+                            const delay = cardIndex * 60;
+                            cardIndex += 1;
 
-                    return (
-                        <button
-                            key={workout.id}
-                            type="button"
-                            className="card card-interactive workout-card animate-fadeIn"
-                            onClick={() => onSelectWorkout(workout)}
-                            style={{ animationDelay: `${index * 60}ms` }}
-                        >
-                            <span className="badge badge-primary">Sesión {workout.order || index + 1}</span>
-                            <span className="workout-card-name">{workout.name}</span>
-                            <span className="meta">{workout.day}</span>
-                            <span className="workout-card-foot">
-                                <span className="row meta">
-                                    <Calendar size={14} aria-hidden="true" />
-                                    {hasHistory
-                                        ? `${stats.count} ${stats.count === 1 ? 'día' : 'días'}, último ${format(new Date(stats.lastSession.date), 'd MMM', { locale: es })}`
-                                        : 'Sin registros todavía'}
-                                </span>
-                                <ChevronRight size={20} aria-hidden="true" />
-                            </span>
-                        </button>
-                    );
-                })}
-            </div>
+                            return (
+                                <button
+                                    key={workout.id}
+                                    type="button"
+                                    className="card card-interactive workout-card animate-fadeIn"
+                                    onClick={() => onSelectWorkout(workout)}
+                                    style={{ animationDelay: `${delay}ms` }}
+                                >
+                                    <span className="badge badge-primary">Sesión {workout.order || workout.id}</span>
+                                    <span className="workout-card-name">{workout.name}</span>
+                                    <span className="meta">{workout.day}</span>
+                                    <span className="workout-card-foot">
+                                        <span className="row meta">
+                                            <Calendar size={14} aria-hidden="true" />
+                                            {hasHistory
+                                                ? `${stats.count} ${stats.count === 1 ? 'día' : 'días'}, último ${format(new Date(stats.lastSession.date), 'd MMM', { locale: es })}`
+                                                : 'Sin registros todavía'}
+                                        </span>
+                                        <ChevronRight size={20} aria-hidden="true" />
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
+            ))}
 
             {workouts.length === 0 && (
                 <div className="empty-state">

@@ -13,24 +13,25 @@ db.version(4).stores({
 // Mutex to prevent concurrent initializations (e.g. React StrictMode)
 let initPromise = null;
 
-// Initialize database with exact 4 workout sessions & zero duplicates
+// Initialize database with seeded workouts (fixed IDs) & zero duplicates
 export function initializeDatabase() {
   if (!initPromise) {
     initPromise = (async () => {
       try {
         const { workoutData } = await import('../data/workoutData');
+        const seedCount = workoutData.length;
 
         await db.transaction('rw', [db.workouts, db.exercises, db.sessions, db.sets, db.notes], async () => {
-        // 1. Clean up any workouts with id > 4 or invalid block
+        // 1. Clean up any workouts outside the seed range or without id
         const existingWorkouts = await db.workouts.toArray();
         for (const w of existingWorkouts) {
-          if (w.id > 4 || !w.id) {
+          if (!w.id || w.id > seedCount) {
             await db.exercises.where('workoutId').equals(w.id).delete();
             await db.workouts.delete(w.id);
           }
         }
 
-        // 2. Insert or update the exact 4 sessions idempotently with fixed IDs 1..4
+        // 2. Insert or update seed sessions idempotently with fixed IDs 1..N
         for (let i = 0; i < workoutData.length; i++) {
           const workout = workoutData[i];
           const workoutId = i + 1;
@@ -40,7 +41,7 @@ export function initializeDatabase() {
             name: workout.name,
             day: workout.day,
             order: workout.order || workoutId,
-            block: 'Rutina Septiembre'
+            block: workout.block || 'Rutina Septiembre'
           });
 
           // Clean existing exercises for this workoutId first to avoid duplicates
@@ -65,11 +66,11 @@ export function initializeDatabase() {
           }
         }
 
-        // 3. Remap any user session records if workoutId was > 4
+        // 3. Remap orphan sessions whose workoutId is outside the seed
         const allSessions = await db.sessions.toArray();
         for (const s of allSessions) {
-          if (s.workoutId > 4 || !s.workoutId) {
-            const mappedWorkoutId = (((s.workoutId || 1) - 1) % 4) + 1;
+          if (!s.workoutId || s.workoutId > seedCount) {
+            const mappedWorkoutId = (((s.workoutId || 1) - 1) % seedCount) + 1;
             await db.sessions.update(s.id, { workoutId: mappedWorkoutId });
           }
         }
@@ -261,10 +262,15 @@ export async function getWorkouts() {
 export async function getAvailableBlocks() {
   const allWorkouts = await db.workouts.toArray();
   const blocks = Array.from(new Set(allWorkouts.map(w => w.block || 'Rutina Base (PPL 5 Días)')));
-  // Place Rutina Septiembre first if present
+  const priority = ['Rutina Septiembre', 'Mesociclo 2'];
   return blocks.sort((a, b) => {
-    if (a.includes('Septiembre')) return -1;
-    if (b.includes('Septiembre')) return 1;
+    const ia = priority.indexOf(a);
+    const ib = priority.indexOf(b);
+    if (ia !== -1 || ib !== -1) {
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    }
     return a.localeCompare(b);
   });
 }
@@ -424,44 +430,65 @@ export async function getProgressData(exerciseId, days = 90) {
   );
 }
 
+/** Resincroniza todo el catálogo de rutinas con IDs fijos (no borra historial). */
 export async function syncRutinaSeptiembre() {
+  return syncWorkoutCatalog();
+}
+
+export async function syncWorkoutCatalog() {
   const { workoutData } = await import('../data/workoutData');
-  const septData = workoutData.filter(w => w.block === 'Rutina Septiembre');
+  const seedCount = workoutData.length;
+  let exerciseCount = 0;
 
-  // Remove existing Septiembre workouts to avoid duplicate entries
-  const existing = await db.workouts.where('block').equals('Rutina Septiembre').toArray();
-  for (const w of existing) {
-    await db.exercises.where('workoutId').equals(w.id).delete();
-    await db.workouts.delete(w.id);
-  }
-
-  // Insert fresh Septiembre workouts
-  for (const workout of septData) {
-    const workoutId = await db.workouts.add({
-      name: workout.name,
-      day: workout.day,
-      order: workout.order,
-      block: workout.block
-    });
-
-    for (const exercise of workout.exercises) {
-      await db.exercises.add({
-        workoutId,
-        name: exercise.name,
-        muscleGroup: exercise.muscleGroup || '',
-        sets: exercise.sets,
-        reps: exercise.reps,
-        rir: exercise.rir,
-        rest: exercise.rest,
-        order: exercise.order,
-        exerciseDbId: exercise.exerciseDbId || '',
-        gifUrl: exercise.gifUrl || '',
-        notes: exercise.notes || ''
-      });
+  await db.transaction('rw', [db.workouts, db.exercises], async () => {
+    const existing = await db.workouts.toArray();
+    for (const w of existing) {
+      if (!w.id || w.id > seedCount) {
+        await db.exercises.where('workoutId').equals(w.id).delete();
+        await db.workouts.delete(w.id);
+      }
     }
-  }
 
-  return { success: true, message: 'Rutina Septiembre actualizada con éxito (4 sesiones, 30 ejercicios)' };
+    for (let i = 0; i < workoutData.length; i++) {
+      const workout = workoutData[i];
+      const workoutId = i + 1;
+
+      await db.workouts.put({
+        id: workoutId,
+        name: workout.name,
+        day: workout.day,
+        order: workout.order || workoutId,
+        block: workout.block || 'Rutina Septiembre'
+      });
+
+      await db.exercises.where('workoutId').equals(workoutId).delete();
+
+      for (let eIdx = 0; eIdx < workout.exercises.length; eIdx++) {
+        const exercise = workout.exercises[eIdx];
+        await db.exercises.put({
+          id: (workoutId * 100) + eIdx + 1,
+          workoutId,
+          name: exercise.name,
+          muscleGroup: exercise.muscleGroup || '',
+          sets: exercise.sets,
+          reps: exercise.reps,
+          rir: exercise.rir,
+          rest: exercise.rest,
+          order: exercise.order || eIdx + 1,
+          exerciseDbId: exercise.exerciseDbId || '',
+          gifUrl: exercise.gifUrl || '',
+          notes: exercise.notes || ''
+        });
+        exerciseCount += 1;
+      }
+    }
+  });
+
+  const blocks = [...new Set(workoutData.map(w => w.block))].join(' + ');
+  return {
+    success: true,
+    message: `${blocks}: ${seedCount} sesiones, ${exerciseCount} ejercicios actualizados`
+  };
 }
 
 

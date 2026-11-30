@@ -1,9 +1,9 @@
-# 🦍 GorilApp v2.2.0 - Documento de Traspaso (Handoff)
+# 🦍 GorilApp v2.3.0 - Documento de Traspaso (Handoff)
 
-**Última sesión**: 2026-11-20 — rediseño v2.2.0, analítica de progreso, avisos propios, backups fuera de `public/` y arreglo de caché de la PWA.  
+**Última sesión**: 2026-11-30 — Mesociclo 2 (sesiones 5–8), GIFs ampliables en sesión, sync de catálogo a 8 plantillas.  
 **Autor**: Jimmy80 & Antigravity  
-**Versión**: `2.2.0` (desplegada en LXC 111)  
-**Estado**: Producción activa. v2.2.0 verificada en el móvil por Tailscale (el fallo de acceso era el DNS privado de Android).  
+**Versión**: `2.3.0` (desplegando en LXC 111)  
+**Estado**: Producción activa. Catálogo con Rutina Septiembre + Mesociclo 2.  
 **Acceso Remoto**: `https://jamesnas.tail7ea469.ts.net`
 
 ---
@@ -90,11 +90,11 @@ npm start
 ---
 
 ## 5. Datos y Rutina de Entrenamiento
-- **Bloque**: *Rutina Septiembre* (4 sesiones fijas con IDs 1..4):
-  1. Sesión 1: Torso Pesado (Empujes) - 8 ejercicios.
-  2. Sesión 2: Pierna Completa & Core - 8 ejercicios.
-  3. Sesión 3: Torso Tracciones & Hombro - 7 ejercicios.
-  4. Sesión 4: Full Body Dinámico / Brazos - 7 ejercicios.
+- **Bloques** (IDs fijos 1..8 en IndexedDB; historial de usuario no se borra al sync):
+  - *Rutina Septiembre* (1–4, 30 ejercicios).
+  - *Mesociclo 2* (5–8, 30 ejercicios; inicio 30/11/2026, Excel Curro López).
+- Fuente seed: `src/data/workoutData.js`; GIFs vía `exerciseDbId` + `src/data/exerciseImages.js`.
+- Tocar el GIF en detalle o en `SessionTracker` abre vista ampliada.
 - **Respaldos**: viven en `backups/` (ignorado por git, nunca en `public/`, que se despliega y se sirve). Se restauran desde *Perfil → Importar datos*. La «sesión de ejemplo» está codificada en `importCompletedSessionSeed()` de `src/db/database.js`.
 - **Editor de Series**: Modal compacto (`src/components/EditSetModal.jsx`) sin scroll para corregir peso, repeticiones o RIR sobre la marcha.
 

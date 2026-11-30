@@ -5,13 +5,13 @@ import { syncRutinaSeptiembre, importCompletedSessionSeed } from '../db/database
 import InstallPwaPrompt from './InstallPwaPrompt';
 import { useFeedback } from './Feedback';
 
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 
 const NEWS = [
+    { title: 'Mesociclo 2', text: '4 sesiones nuevas (5–8) con GIFs, RIR y notas del plan Curro López (inicio 30/11/2026).' },
+    { title: 'GIF a pantalla grande', text: 'Toca el GIF en la ficha o durante la sesión para ver la animación ampliada.' },
     { title: 'Análisis de progreso', text: 'Récords personales, 1RM estimado, volumen por sesión y tendencia fiable en cada ejercicio.' },
-    { title: 'Avisos propios', text: 'Confirmaciones y mensajes integrados en la app, sin ventanas del navegador.' },
-    { title: 'Diseño renovado', text: 'Superficies planas, mejor contraste, lectura más clara en el gimnasio y accesibilidad mejorada.' },
-    { title: 'Datos protegidos', text: 'Las copias de seguridad ya no se publican con la app.' }
+    { title: 'Avisos propios', text: 'Confirmaciones y mensajes integrados en la app, sin ventanas del navegador.' }
 ];
 
 const FEATURES = [
@@ -160,11 +160,11 @@ export default function Profile() {
             <section className="card section-gap" aria-labelledby="routine-title">
                 <h4 id="routine-title">Programación de rutinas</h4>
                 <p className="meta">
-                    Carga o restablece la <strong>Rutina Septiembre</strong>: 4 sesiones, 30 ejercicios con RIR por serie y soporte multimedia.
+                    Carga o restablece el catálogo: <strong>Rutina Septiembre</strong> + <strong>Mesociclo 2</strong> (8 sesiones, GIFs y RIR). No borra tu historial.
                 </p>
                 <button type="button" onClick={handleSyncSeptiembre} disabled={syncing} className="btn btn-primary btn-block">
                     <RefreshCw size={18} aria-hidden="true" className={syncing ? 'animate-spin' : ''} />
-                    {syncing ? 'Sincronizando…' : 'Sincronizar Rutina Septiembre'}
+                    {syncing ? 'Sincronizando…' : 'Sincronizar rutinas'}
                 </button>
             </section>
 

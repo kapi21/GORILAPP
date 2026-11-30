@@ -38,6 +38,20 @@ export const exerciseImageMap = {
     'Extensiones Katana Unilateral Polea': 'Cable_Rope_Overhead_Triceps_Extension',
     'Press Plano en Máquina de Placas': 'Leverage_Chest_Press',
 
+    // --- MESOCICLO 2: SESIÓN 5 ---
+    'Cable Pull Apart Unilateral con Polea': 'Face_Pull',
+    'Remo Gironda Unilateral': 'Seated_One-arm_Cable_Pulley_Rows',
+
+    // --- MESOCICLO 2: SESIÓN 6 ---
+    'Extensiones de Tríceps Unilateral en Polea Alta': 'Cable_One_Arm_Tricep_Extension',
+    'Cruces de Poleas con Banco Inclinado': 'Cable_Crossover',
+
+    // --- MESOCICLO 2: SESIÓN 7 ---
+    'Curl Mancuernas en Banco Scott Invertido': 'Preacher_Curl',
+
+    // --- MESOCICLO 2: SESIÓN 8 ---
+    'Extensiones de Tríceps Overhead con Cuerda Sentado': 'Cable_Rope_Overhead_Triceps_Extension',
+
     // --- RUTINA BASE PPL & HISTÓRICO ---
     'Press militar de pie': 'Standing_Military_Press',
     'Elevaciones laterales sentado': 'Side_Lateral_Raise',
